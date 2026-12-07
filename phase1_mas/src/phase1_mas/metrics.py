@@ -221,6 +221,12 @@ def _slice_work(events: Sequence[dict[str, Any]]) -> WorkSlice:
     )
 
 
+def summarize_work(events: Sequence[dict[str, Any]]) -> WorkSlice:
+    """Count resource use in an explicitly selected trace interval."""
+
+    return _slice_work(events)
+
+
 @dataclass(frozen=True)
 class TraceMetrics:
     """Metrics directly observable from one completed or partially completed trace."""

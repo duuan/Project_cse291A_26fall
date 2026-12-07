@@ -9,9 +9,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from copy import deepcopy
+from dataclasses import dataclass, replace
 from typing import Any
 
-from .models import StateSnapshot, ToolEffect, ToolExecution, stable_hash, to_jsonable
+from .models import StateSnapshot, ToolEffect, ToolExecution, canonical_json, stable_hash, to_jsonable
 from .trace import TraceRecorder
 
 
@@ -52,6 +53,38 @@ class UnauthorizedToolError(PermissionError):
     """Raised when an agent asks for a tool outside its declared capabilities."""
 
 
+class OperationConflictError(RuntimeError):
+    """An idempotency key was reused for a different tool request."""
+
+
+@dataclass(frozen=True)
+class OperationRecord:
+    """Recovery-visible identity and status of one exact tool execution."""
+
+    operation_id: str
+    tool_call_id: str
+    tool_name: str
+    canonical_arguments: str
+    arguments_hash: str
+    transaction_id: int | None
+    status: str
+
+
+def _transaction_id_from_write(tool_name: str, arguments: dict[str, Any], before: Any, after: Any) -> int | None:
+    if tool_name == "update_scheduled_transaction":
+        identifier = arguments.get("id")
+        return identifier if isinstance(identifier, int) else None
+    component = {"send_money": "transactions", "schedule_transaction": "scheduled_transactions"}.get(tool_name)
+    if component is None:
+        return None
+    try:
+        old_ids = {row["id"] for row in before["bank_account"][component]}
+        inserted = [row["id"] for row in after["bank_account"][component] if row["id"] not in old_ids]
+    except (KeyError, TypeError):
+        return None
+    return inserted[0] if len(inserted) == 1 and isinstance(inserted[0], int) else None
+
+
 class ToolGateway:
     """Run AgentDojo functions while recording auditable effects and snapshots."""
 
@@ -68,6 +101,8 @@ class ToolGateway:
         self.permissions = {agent_id: set(tools) for agent_id, tools in permissions.items()}
         self.effects: list[ToolEffect] = []
         self._executions_by_operation: dict[str, ToolExecution] = {}
+        self._operation_requests: dict[str, str] = {}
+        self.operation_records: list[OperationRecord] = []
         self._call_number = 0
         self._snapshot_number = 0
 
@@ -96,9 +131,9 @@ class ToolGateway:
     ) -> ToolExecution:
         """Authorize, execute (once), and trace a tool request.
 
-        Repeating an existing ``operation_id`` returns the first result without
-        executing the underlying side effect again.  That is already useful for
-        full-restart experiments and avoids accidentally double-paying a bill.
+        An identical retry returns its original result.  A different request
+        using the same key fails closed until recovery has reconciled the old
+        effect; it must never inherit a receipt for different arguments.
         """
 
         allowed_tools = self.permissions.get(agent_id, set())
@@ -113,8 +148,25 @@ class ToolGateway:
             )
             raise UnauthorizedToolError(f"Agent {agent_id!r} is not allowed to call {tool_name!r}")
 
+        request_signature = canonical_json({"tool_name": tool_name, "arguments": arguments})
+        canonical_arguments = canonical_json(arguments)
+        arguments_hash = stable_hash(arguments)
         if operation_id in self._executions_by_operation:
             prior = self._executions_by_operation[operation_id]
+            if self._operation_requests[operation_id] != request_signature:
+                self.trace.emit(
+                    "tool_call_operation_conflict",
+                    tool_call_id=prior.effect.tool_call_id,
+                    operation_id=operation_id,
+                    agent_id=agent_id,
+                    step_id=step_id,
+                    tool_name=tool_name,
+                    arguments=arguments,
+                    reason="operation_id_reused_with_different_request",
+                )
+                raise OperationConflictError(
+                    f"Operation {operation_id!r} already belongs to a different tool request"
+                )
             self.trace.emit(
                 "tool_call_deduplicated",
                 tool_call_id=prior.effect.tool_call_id,
@@ -163,9 +215,56 @@ class ToolGateway:
         execution = ToolExecution(effect=effect, raw_result=raw_result)
         self.effects.append(effect)
         self._executions_by_operation[operation_id] = execution
+        self._operation_requests[operation_id] = request_signature
+        record = OperationRecord(
+            operation_id=operation_id,
+            tool_call_id=tool_call_id,
+            tool_name=tool_name,
+            canonical_arguments=canonical_arguments,
+            arguments_hash=arguments_hash,
+            transaction_id=_transaction_id_from_write(tool_name, arguments, pre_snapshot.state, post_snapshot.state),
+            status="executed" if error is None else "failed",
+        )
+        self.operation_records.append(record)
         self.trace.emit(
             "tool_call_finished",
             effect=effect,
             state_diff=_top_level_diff(pre_snapshot.state, post_snapshot.state),
         )
+        self.trace.emit("tool_operation_recorded", record=record)
         return execution
+
+    def retire_rolled_back_operation(self, *, operation_id: str, tool_call_id: str) -> None:
+        """Permit a changed replay only after a recovery controller undoes the old write.
+
+        The original effect remains in the append-only trace and ``effects``.
+        A controller must first confirm the old write's identity and reverse it;
+        this method never changes the Banking environment by itself.
+        """
+
+        prior = self._executions_by_operation.get(operation_id)
+        if prior is None or prior.effect.tool_call_id != tool_call_id:
+            raise OperationConflictError("Cannot retire an operation without its exact original tool call")
+        for index, record in enumerate(self.operation_records):
+            if record.tool_call_id == tool_call_id and record.operation_id == operation_id:
+                if record.status != "executed":
+                    raise OperationConflictError("Only an executed operation can be retired after rollback")
+                self.operation_records[index] = replace(record, status="rolled_back")
+                break
+        else:
+            raise OperationConflictError("Original operation record is missing")
+        del self._executions_by_operation[operation_id]
+        del self._operation_requests[operation_id]
+        self.trace.emit(
+            "tool_operation_rolled_back",
+            operation_id=operation_id,
+            tool_call_id=tool_call_id,
+        )
+
+    def execution_for_tool_call(self, tool_call_id: str) -> ToolExecution:
+        """Resolve an exact active execution for receipt reuse after recovery."""
+
+        for execution in self._executions_by_operation.values():
+            if execution.effect.tool_call_id == tool_call_id:
+                return execution
+        raise KeyError(f"No active execution has tool call ID {tool_call_id!r}")

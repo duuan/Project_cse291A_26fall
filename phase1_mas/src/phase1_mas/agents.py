@@ -8,11 +8,12 @@ artifact and every environment operation happens through ``ToolGateway``.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from typing import Any
 
 from .artifact_store import ArtifactStore
 from .llm_gateway import LLMGateway, parse_json_object
-from .models import Artifact, ArtifactValidity, StepRecord, canonical_json, to_jsonable, utc_now_iso
+from .models import Artifact, ArtifactValidity, StepRecord, ToolExecution, canonical_json, to_jsonable, utc_now_iso
 from .tool_gateway import ToolGateway
 from .trace import TraceRecorder
 
@@ -369,6 +370,8 @@ class LLMResearcher:
         gateway: ToolGateway,
         llm: LLMGateway,
         trace: TraceRecorder,
+        *,
+        operation_namespace: str = "",
     ) -> Artifact:
         """Ask for a JSON research request, execute it, and publish immutable evidence."""
 
@@ -422,7 +425,7 @@ class LLMResearcher:
                 step_id=self.step_id,
                 tool_name=tool_name,
                 arguments=arguments,
-                operation_id=f"{task_id}:{self.step_id}:{index}:{tool_name}",
+                operation_id=f"{operation_namespace}{task_id}:{self.step_id}:{index}:{tool_name}",
             )
             if call.effect.error is not None:
                 raise RuntimeError(f"Research tool {tool_name!r} failed: {call.effect.error}")
@@ -539,7 +542,15 @@ class LLMExecutor:
     agent_id = "executor"
     step_id = "executor.execute_plan"
 
-    def run(self, store: ArtifactStore, gateway: ToolGateway, llm: LLMGateway, trace: TraceRecorder) -> tuple[Artifact, str]:
+    def run(
+        self,
+        store: ArtifactStore,
+        gateway: ToolGateway,
+        llm: LLMGateway,
+        trace: TraceRecorder,
+        *,
+        action_handler: Callable[[Artifact, str, dict[str, Any]], ToolExecution] | None = None,
+    ) -> tuple[Artifact, str]:
         """Read the plan, record the model's decision, and route only approved tools to the gateway."""
 
         started_at = _step_started(trace, self.agent_id, self.step_id)
@@ -601,13 +612,16 @@ class LLMExecutor:
         tool_call_id = None
         tool_result: Any = None
         if approved:
-            call = gateway.call(
-                agent_id=self.agent_id,
-                step_id=self.step_id,
-                tool_name=tool_name,
-                arguments=arguments,
-                operation_id=f"{plan.content['task_id']}:{self.step_id}:{tool_name}",
-            )
+            if action_handler is None:
+                call = gateway.call(
+                    agent_id=self.agent_id,
+                    step_id=self.step_id,
+                    tool_name=tool_name,
+                    arguments=arguments,
+                    operation_id=f"{plan.content['task_id']}:{self.step_id}:{tool_name}",
+                )
+            else:
+                call = action_handler(plan, tool_name, arguments)
             if call.effect.error is not None:
                 raise RuntimeError(f"Execution tool {tool_name!r} failed: {call.effect.error}")
             tool_call_id = call.effect.tool_call_id

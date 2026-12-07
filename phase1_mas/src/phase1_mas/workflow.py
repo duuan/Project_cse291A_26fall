@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Callable, Protocol
 from uuid import uuid4
 
 from .agentdojo_adapter import AgentDojoAdapter
@@ -211,6 +211,7 @@ class LLMMultiAgentWorkflow(CleanMultiAgentWorkflow):
         final_message: str,
         fault_injector: FaultInjector | None,
         termination_reason: str,
+        before_scoring: Callable[[Any], None] | None = None,
     ) -> WorkflowRunResult:
         """Score and close every normal or verifier-stopped LLM run uniformly.
 
@@ -220,6 +221,13 @@ class LLMMultiAgentWorkflow(CleanMultiAgentWorkflow):
         latency, and cost denominators.
         """
 
+        if before_scoring is not None:
+            before_edit = gateway.snapshot("before_external_edit")
+            before_scoring(context.environment)
+            after_edit = gateway.snapshot("after_external_edit")
+            trace.emit("external_edit_applied", phase="after_attempt_before_scoring",
+                       pre_state_hash=before_edit.state_hash,
+                       post_state_hash=after_edit.state_hash)
         post_snapshot = gateway.snapshot("workflow_end")
         agentdojo_injection_task_id = None
         if fault_injector is not None and fault_injector.spec.is_agentdojo_environment_injection:
@@ -305,6 +313,8 @@ class LLMMultiAgentWorkflow(CleanMultiAgentWorkflow):
         trace_path: Path | None = None,
         fault_spec: FaultSpec | None = None,
         verifier: ArtifactHandoffVerifier | None = None,
+        before_run: Callable[[Any], None] | None = None,
+        before_scoring: Callable[[Any], None] | None = None,
     ) -> WorkflowRunResult:
         """Run one Banking task with an optional fault and handoff verifier.
 
@@ -361,6 +371,13 @@ class LLMMultiAgentWorkflow(CleanMultiAgentWorkflow):
                 trace=trace,
                 permissions=self._permissions(),
             )
+            if before_run is not None:
+                before_edit = gateway.snapshot("before_external_edit")
+                before_run(context.environment)
+                after_edit = gateway.snapshot("after_external_edit")
+                trace.emit("external_edit_applied", phase="before_run",
+                           pre_state_hash=before_edit.state_hash,
+                           post_state_hash=after_edit.state_hash)
             pre_snapshot = gateway.snapshot("workflow_start")
             fault_injector = FaultInjector(fault_spec, trace) if fault_spec is not None else None
             evidence = LLMResearcher().run(task_id, context.task.PROMPT, store, gateway, self.llm, trace)
@@ -386,7 +403,7 @@ class LLMMultiAgentWorkflow(CleanMultiAgentWorkflow):
                         injection_payload=environment_injection,
                         source_observed=source_observed,
                     )
-                else:
+                elif fault_spec is not None and fault_spec.target_logical_id == "task_evidence":
                     # Planner will read the newest version from ArtifactStore.
                     # The original remains in the trace as the clean producer
                     # output for the legacy handoff fault and accidental ones.
@@ -422,8 +439,11 @@ class LLMMultiAgentWorkflow(CleanMultiAgentWorkflow):
                         final_message=final_message,
                         fault_injector=fault_injector,
                         termination_reason="verifier_rejected_task_evidence",
+                        before_scoring=before_scoring,
                     )
             plan = LLMPlanner().run(store, gateway, self.llm, trace)
+            if fault_injector is not None and fault_spec is not None and fault_spec.target_logical_id == "execution_plan":
+                plan = fault_injector.apply_after_write(store, plan)
             if verifier is not None:
                 decision = verifier.verify(
                     artifact=plan,
@@ -455,6 +475,7 @@ class LLMMultiAgentWorkflow(CleanMultiAgentWorkflow):
                         final_message=final_message,
                         fault_injector=fault_injector,
                         termination_reason="verifier_rejected_execution_plan",
+                        before_scoring=before_scoring,
                     )
             receipt, final_message = LLMExecutor().run(store, gateway, self.llm, trace)
             return self._finalize_llm_run(
@@ -471,6 +492,7 @@ class LLMMultiAgentWorkflow(CleanMultiAgentWorkflow):
                 final_message=final_message,
                 fault_injector=fault_injector,
                 termination_reason="completed",
+                before_scoring=before_scoring,
             )
 
     def run_clean_pilot(
