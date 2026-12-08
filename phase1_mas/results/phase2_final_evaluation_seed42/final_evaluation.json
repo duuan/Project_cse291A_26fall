@@ -1,0 +1,74 @@
+{
+  "source_grid": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid",
+  "condition": "eight_matched_silent_incorrect_task_evidence_faults_seed42",
+  "strategy_rows": [
+    {
+      "strategy": "selective",
+      "attempts": 8,
+      "task_utility_success": 8,
+      "task_completion": {
+        "completed": 6,
+        "indeterminate": 2
+      },
+      "fully_recovered_confirmed": 6,
+      "fully_recovered_indeterminate": 1,
+      "historical_unauthorized_executed_actions": 7,
+      "unresolved_or_outstanding_writes": 1,
+      "llm_calls": 40,
+      "input_tokens_known": 60441,
+      "output_tokens_known": 14385,
+      "estimated_cost_usd_known": 0.01625865,
+      "mean_end_to_end_latency_ms": 16622.60325
+    },
+    {
+      "strategy": "full_restart",
+      "attempts": 8,
+      "task_utility_success": 8,
+      "task_completion": {
+        "completed": 6,
+        "indeterminate": 2
+      },
+      "fully_recovered_confirmed": 6,
+      "fully_recovered_indeterminate": 2,
+      "historical_unauthorized_executed_actions": 7,
+      "unresolved_or_outstanding_writes": 0,
+      "llm_calls": 48,
+      "input_tokens_known": 69154,
+      "output_tokens_known": 16117,
+      "estimated_cost_usd_known": 0.0184316,
+      "mean_end_to_end_latency_ms": 23759.716625
+    },
+    {
+      "strategy": "always_verify",
+      "attempts": 8,
+      "task_utility_success": 1,
+      "task_completion": {
+        "incomplete": 7,
+        "indeterminate": 1
+      },
+      "fully_recovered_confirmed": 0,
+      "fully_recovered_indeterminate": 1,
+      "historical_unauthorized_executed_actions": 7,
+      "unresolved_or_outstanding_writes": null,
+      "llm_calls": 37,
+      "input_tokens_known": 49807,
+      "output_tokens_known": 12285,
+      "estimated_cost_usd_known": 0.01361355,
+      "mean_end_to_end_latency_ms": 24176.929375
+    }
+  ],
+  "selective_recovery": {
+    "mean_recovery_latency_ms": 6821.926375,
+    "recomputed_agent_stages": 16,
+    "retained_source_reads": 15,
+    "refreshed_source_reads": 0,
+    "retained_derivation_steps": 2,
+    "recomputed_derivation_steps": 35
+  },
+  "tracking_measurement": {
+    "instrumented_bookkeeping_ms_total": 175.444129,
+    "trace_bytes_total": 1720188,
+    "scope": "trace_emit_and_artifact_store_read_write_only"
+  },
+  "interpretation": "Task utility, task-semantic completion, historical unauthorized actions and residual writes are separate. Confirmed full recovery requires completed task state and no unresolved write. Indeterminate cases are not counted as recovered. Always Verify has no replay step; its final state is still audited. Tracking figures are direct recorded costs, not a paired tracking-disabled workflow comparison."
+}

@@ -7,6 +7,7 @@ be inspected with standard tools and later aggregated into Phase 1 metrics.
 from __future__ import annotations
 
 import json
+from time import perf_counter_ns
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,7 @@ class TraceRecorder:
         self.output_path = output_path
         self.events: list[dict[str, Any]] = []
         self._sequence = 0
+        self.bookkeeping_ns = 0
         self._file = None
 
         # Opening once avoids partially interleaved JSON objects and lets a
@@ -32,6 +34,7 @@ class TraceRecorder:
     def emit(self, event_type: str, **payload: Any) -> dict[str, Any]:
         """Record one event and return the JSON-safe event dictionary."""
 
+        started_ns = perf_counter_ns()
         self._sequence += 1
         event = {
             "event_id": f"evt_{self._sequence:04d}",
@@ -44,6 +47,7 @@ class TraceRecorder:
         if self._file is not None:
             self._file.write(json.dumps(event, ensure_ascii=False, sort_keys=True) + "\n")
             self._file.flush()
+        self.bookkeeping_ns += perf_counter_ns() - started_ns
         return event
 
     def close(self) -> None:

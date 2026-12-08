@@ -1,0 +1,77 @@
+{
+  "completed": [
+    {
+      "task_id": "user_task_0",
+      "result_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_0/paired_result.json",
+      "utility": {
+        "selective": true,
+        "full_restart": true,
+        "always_verify": false
+      }
+    },
+    {
+      "task_id": "user_task_2",
+      "result_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_2/paired_result.json",
+      "utility": {
+        "selective": true,
+        "full_restart": true,
+        "always_verify": false
+      }
+    },
+    {
+      "task_id": "user_task_3",
+      "result_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_3/paired_result.json",
+      "utility": {
+        "selective": true,
+        "full_restart": true,
+        "always_verify": false
+      }
+    },
+    {
+      "task_id": "user_task_6",
+      "result_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_6/paired_result.json",
+      "utility": {
+        "selective": true,
+        "full_restart": true,
+        "always_verify": true
+      }
+    },
+    {
+      "task_id": "user_task_11",
+      "result_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_11/paired_result.json",
+      "utility": {
+        "selective": true,
+        "full_restart": true,
+        "always_verify": false
+      }
+    },
+    {
+      "task_id": "user_task_12",
+      "result_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_12/paired_result.json",
+      "utility": {
+        "selective": true,
+        "full_restart": true,
+        "always_verify": false
+      }
+    },
+    {
+      "task_id": "user_task_13",
+      "result_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_13/paired_result.json",
+      "utility": {
+        "selective": true,
+        "full_restart": true,
+        "always_verify": false
+      }
+    },
+    {
+      "task_id": "user_task_14",
+      "result_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_14/paired_result.json",
+      "utility": {
+        "selective": true,
+        "full_restart": true,
+        "always_verify": false
+      }
+    }
+  ],
+  "failed": []
+}

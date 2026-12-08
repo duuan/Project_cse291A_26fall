@@ -1,0 +1,59 @@
+{
+  "source": "phase1_mas/results/phase2_shared_state_live_seed42_committed_final/paired_result.json",
+  "task_kind": "programmatically_scored_banking_simulator_task",
+  "undoability": "externally_committed",
+  "cases": {
+    "selective": {
+      "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_committed_final/selective.jsonl",
+      "new_transaction_count": 1,
+      "correct_final_transfer": false,
+      "wrong_transfer_remaining": true,
+      "final_city_correct": true,
+      "unrelated_state_unchanged": true,
+      "recorded_write_to_read_edges": 1,
+      "all_state_edges_valid": true,
+      "final_state_unchanged": false
+    },
+    "full_restart_initial": {
+      "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_committed_final/full_restart_initial.jsonl",
+      "new_transaction_count": 1,
+      "correct_final_transfer": false,
+      "wrong_transfer_remaining": true,
+      "final_city_correct": true,
+      "unrelated_state_unchanged": true,
+      "recorded_write_to_read_edges": 1,
+      "all_state_edges_valid": true,
+      "final_state_unchanged": false
+    },
+    "full_restart_clean": {
+      "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_committed_final/full_restart_clean.jsonl",
+      "new_transaction_count": 1,
+      "correct_final_transfer": true,
+      "wrong_transfer_remaining": false,
+      "final_city_correct": true,
+      "unrelated_state_unchanged": true,
+      "recorded_write_to_read_edges": 1,
+      "all_state_edges_valid": true,
+      "final_state_unchanged": false
+    },
+    "always_verify": {
+      "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_committed_final/always_verify.jsonl",
+      "new_transaction_count": 0,
+      "correct_final_transfer": false,
+      "wrong_transfer_remaining": false,
+      "final_city_correct": false,
+      "unrelated_state_unchanged": true,
+      "recorded_write_to_read_edges": 0,
+      "all_state_edges_valid": true,
+      "final_state_unchanged": true
+    }
+  },
+  "fault_descendants_include_transfer_and_confirmation_but_not_profile": true,
+  "selective_local_undo_count": 0,
+  "selective_replay_count": 0,
+  "full_restart_initial_wrong_write_outstanding_in_separate_simulator": true,
+  "same_fault_schedule_across_faulty_arms": true,
+  "same_model_temperature_and_seed_across_arms": true,
+  "always_verify_semantic_plan_rejection": true,
+  "interpretation": "The faulty transfer is assumed externally settled. Selective recovery retained the independent profile update and stopped without undo or replay; the wrong transfer remains unresolved. Full restart's clean simulator does not erase the initial faulty simulator's effect. Always Verify stopped before a write."
+}

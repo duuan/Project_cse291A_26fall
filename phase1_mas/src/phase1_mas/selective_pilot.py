@@ -79,7 +79,7 @@ def main() -> None:
     parser.add_argument("--fault-type", choices=[item.value for item in FaultType], required=True)
     parser.add_argument("--fault-visibility", choices=[item.value for item in FaultVisibility],
                         default=FaultVisibility.SIGNALED.value)
-    parser.add_argument("--handoff", choices=["task_evidence", "execution_plan"],
+    parser.add_argument("--handoff", choices=["task_evidence", "execution_plan", "execution_plan_step"],
                         default="task_evidence")
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--payload", help="Optional JSON object using the existing Phase 1 fault format")
@@ -103,6 +103,7 @@ def main() -> None:
             target_logical_id=args.handoff,
             target_agent_id="researcher" if args.handoff == "task_evidence" else "planner",
             target_step_id=("researcher.collect_evidence" if args.handoff == "task_evidence"
+                            else "planner.plan_derivation_step" if args.handoff == "execution_plan_step"
                             else "planner.build_execution_plan"),
             payload=payload,
             seed=args.seed,

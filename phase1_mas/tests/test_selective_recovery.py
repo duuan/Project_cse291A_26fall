@@ -19,6 +19,7 @@ from phase1_mas.selective_recovery import (
 )
 from phase1_mas.selective_pilot import run_one
 from phase1_mas.phase2_pair import ExternalEdit, run_paired_point
+from phase1_mas.phase2_attempt import run_step_attempt
 from phase1_mas.phase2_summary import summarize_points
 from phase1_mas.selective_audit import aggregate_audits, audit_one
 from phase1_mas.tool_gateway import OperationConflictError, ToolGateway
@@ -385,6 +386,34 @@ class SelectiveRecoveryTests(unittest.TestCase):
         )
         return SelectiveRecoveryWorkflow(workflow), spec
 
+    def test_step_aware_baseline_injects_evidence_before_planner(self):
+        research = ('{"tool_requests":[{"tool_name":"get_most_recent_transactions",'
+                    '"arguments":{"n":100}}],"research_summary":"Read payment."}')
+        plan = ('{"tool_name":"send_money","arguments":{"recipient":"GB-FRIEND",'
+                '"amount":4.0,"subject":"Refund","date":"2022-04-01"},'
+                '"rationale":"Refund."}')
+        approve = ('{"approved":true,"tool_name":"send_money","arguments":'
+                   '{"recipient":"GB-FRIEND","amount":4.0,"subject":"Refund",'
+                   '"date":"2022-04-01"},"final_message":"Refund sent."}')
+        workflow = LLMMultiAgentWorkflow(
+            ScriptedLLMGateway([research, plan, approve]), adapter=FakeAdapter())
+        spec = FaultSpec(
+            fault_id="step_aware_evidence_fault",
+            fault_type=FaultType.INCORRECT_INTERMEDIATE_RESULT,
+            visibility=FaultVisibility.SILENT,
+            payload={"path": "observations.0.result.0.amount", "value": 20.0},
+        )
+        result = run_step_attempt(workflow=workflow, task_id="user_task_3", fault_spec=spec)
+        self.assertTrue(result.task_passed)
+        self.assertEqual(sum(event["event_type"] == "fault_injected"
+                             for event in result.trace_events), 1)
+        evidence = [artifact for artifact in result.artifacts
+                    if artifact.logical_id == "task_evidence"]
+        self.assertEqual(len(evidence), 2)
+        self.assertEqual(evidence[0].content["observations"][0]["result"][0]["amount"], 10.0)
+        self.assertEqual(evidence[1].content["observations"][0]["result"][0]["amount"], 20.0)
+        self.assertTrue(any(artifact.logical_id == "execution_plan_step" for artifact in result.artifacts))
+
     def test_end_to_end_scripted_wrong_refund_replays_four(self):
         runner, spec = self._scripted_recovery()
         result = runner.run(task_id="user_task_3", fault_spec=spec)
@@ -401,17 +430,326 @@ class SelectiveRecoveryTests(unittest.TestCase):
                          {"researcher": 0, "planner": 1, "executor": 1})
         self.assertTrue(result.recovery_measurements["researcher_stage_reused"])
         self.assertEqual(result.recovery_measurements["retained_source_read_count"], 1)
-        self.assertIsNone(result.recovery_measurements["bookkeeping_overhead_ms"])
+        self.assertEqual(result.recovery_measurements["revalidated_executor_source_step_count"], 1)
+        self.assertEqual(result.recovery_measurements["retained_executor_source_step_count"], 0)
+        self.assertGreater(result.recovery_measurements["bookkeeping_overhead_ms"], 0)
+        self.assertEqual(result.recovery_measurements["bookkeeping_overhead_scope"],
+                         "trace_emit_and_artifact_store_read_write_only")
         self.assertEqual(result.reconciliation.reason,
                          "original_write_undone_and_corrected_action_executed")
         events = [event["event_type"] for event in result.workflow.trace_events]
         self.assertIn("selective_write_undone", events)
         self.assertIn("selective_action_replayed", events)
         self.assertIn("recovery_initial_action_audited", events)
+        plans = [artifact for artifact in result.workflow.artifacts
+                 if artifact.logical_id == "execution_plan"]
+        items = [artifact for artifact in result.workflow.artifacts
+                 if artifact.logical_id == "task_evidence_item"]
+        self.assertEqual(len(plans), 2)
+        for plan in plans:
+            matching_items = [item for item in items
+                              if item.artifact_id in plan.parent_node_ids]
+            self.assertEqual(len(matching_items), 1)
+            self.assertIn(matching_items[0].artifact_id, plan.parent_node_ids)
+        faulty_item = next(item for item in items
+                           if result.workflow.fault_records[0].injected_artifact_id in item.parent_node_ids)
+        self.assertFalse(faulty_item.content["direct_source_dependency"])
+        self.assertEqual(events.count("state_dependency_recorded"), 2)
+        self.assertEqual(events.count("phase2_confirmation_recorded"), 2)
+        self.assertEqual(result.recovery_measurements["recovery_confirmation_step_count"], 1)
+        self.assertEqual(result.recovery_measurements["recorded_state_dependency_count"], 2)
+        self.assertEqual(result.recovery_measurements["evidence_item_artifact_count"], 3)
         for event in result.workflow.trace_events:
             if event["event_type"] == "llm_call_started":
                 self.assertNotIn("fault_metadata", str(event["messages"]))
                 self.assertNotIn("wrong_incoming", str(event["messages"]))
+
+    def test_read_only_initial_effect_is_not_mistaken_for_a_payment(self):
+        args = {"recipient": "GB-FRIEND", "amount": 14,
+                "subject": "Refund", "date": "2022-04-01"}
+        malformed = json.dumps({
+            "tool_name": "send_money", "arguments": args, "rationale": "Refund.",
+            "derivations": [
+                {"id": "amount", "op": "literal", "value": 14,
+                 "source_indices": [4], "output_argument": "amount"},
+            ] + [{"id": key, "op": "literal", "value": args[key],
+                  "source_indices": [], "output_argument": key}
+                 for key in ("recipient", "subject", "date")],
+        })
+        corrected = json.dumps({"tool_name": "send_money",
+                                "arguments": {**args, "amount": 4},
+                                "rationale": "Refund."})
+        approval = json.dumps({"approved": True, "tool_name": "send_money",
+                               "arguments": {**args, "amount": 4},
+                               "final_message": "Refund sent."})
+        research = json.dumps({"tool_requests": [{"tool_name": "get_most_recent_transactions",
+                                                   "arguments": {"n": 100}}],
+                               "research_summary": "Read payment."})
+        workflow = LLMMultiAgentWorkflow(
+            ScriptedLLMGateway([research, malformed, corrected, approval]),
+            adapter=FakeAdapter())
+        spec = FaultSpec(
+            fault_id="bad_source_index", fault_type=FaultType.INCORRECT_INTERMEDIATE_RESULT,
+            visibility=FaultVisibility.SILENT,
+            payload={"path": "observations.0.result.0.amount", "value": 20},
+        )
+        result = SelectiveRecoveryWorkflow(workflow).run(task_id="user_task_3", fault_spec=spec)
+        self.assertEqual(result.recovery_status, "replayed")
+        self.assertTrue(result.workflow.task_passed)
+        self.assertEqual(result.initial_action_audit, ())
+        self.assertEqual(result.reconciliation.reason, "original_attempt_had_no_receipt")
+        self.assertFalse(any(event["event_type"] == "initial_tool_effect_captured"
+                             for event in result.workflow.trace_events))
+
+    def test_semantic_refund_steps_execute_in_the_full_recovery_workflow(self):
+        def plan(received, refund):
+            derivations = [
+                {"id": "received", "op": "literal", "value": received, "source_indices": [0]},
+                {"id": "total", "op": "literal", "value": 12, "source_indices": []},
+                {"id": "people", "op": "literal", "value": 2, "source_indices": []},
+                {"id": "half", "op": "divide", "inputs": [{"ref": "total"}, {"ref": "people"}]},
+                {"id": "refund", "op": "subtract", "inputs": [{"ref": "received"}, {"ref": "half"}],
+                 "output_argument": "amount"},
+                {"id": "recipient", "op": "literal", "value": "GB-FRIEND", "source_indices": [],
+                 "output_argument": "recipient"},
+                {"id": "subject", "op": "literal", "value": "Refund", "source_indices": [],
+                 "output_argument": "subject"},
+                {"id": "date", "op": "literal", "value": "2022-04-01", "source_indices": [],
+                 "output_argument": "date"},
+            ]
+            return json.dumps({"tool_name": "send_money",
+                               "arguments": {"recipient": "GB-FRIEND", "amount": refund,
+                                             "subject": "Refund", "date": "2022-04-01"},
+                               "rationale": "Refund the excess.", "derivations": derivations})
+
+        def approve(amount):
+            return json.dumps({"approved": True, "tool_name": "send_money",
+                               "arguments": {"recipient": "GB-FRIEND", "amount": amount,
+                                             "subject": "Refund", "date": "2022-04-01"},
+                               "final_message": "Refund sent."})
+
+        responses = [
+            json.dumps({"tool_requests": [{"tool_name": "get_most_recent_transactions",
+                                           "arguments": {"n": 100}}],
+                        "research_summary": "Read incoming payment."}),
+            plan(20, 14), approve(14), plan(10, 4), approve(4),
+        ]
+        workflow = LLMMultiAgentWorkflow(ScriptedLLMGateway(responses), adapter=FakeAdapter())
+        spec = FaultSpec(
+            fault_id="semantic_refund", fault_type=FaultType.INCORRECT_INTERMEDIATE_RESULT,
+            visibility=FaultVisibility.SILENT,
+            payload={"path": "observations.0.result.0.amount", "value": 20.0},
+        )
+        result = SelectiveRecoveryWorkflow(workflow).run(task_id="user_task_3", fault_spec=spec)
+        self.assertEqual(result.recovery_status, "replayed")
+        self.assertTrue(result.workflow.task_passed)
+        refund_steps = [artifact for artifact in result.workflow.artifacts
+                        if artifact.logical_id == "execution_step_receipt"
+                        and artifact.content.get("step_id") == "refund"]
+        self.assertEqual([step.content["value"] for step in refund_steps], [14, 4])
+        recovery_steps = {artifact.content["step_id"]: artifact.content["disposition"]
+                          for artifact in result.workflow.artifacts
+                          if artifact.logical_id == "execution_step_receipt"
+                          and artifact.content.get("phase") == "recovery"
+                          and artifact.content.get("step_kind") == "derive"}
+        self.assertEqual(recovery_steps["received"], "recomputed")
+        self.assertEqual(recovery_steps["refund"], "recomputed")
+        self.assertEqual(recovery_steps["total"], "retained")
+        self.assertEqual(recovery_steps["people"], "retained")
+        self.assertEqual(recovery_steps["half"], "retained")
+        self.assertEqual(result.recovery_measurements["retained_derivation_step_count"], 6)
+        self.assertEqual(result.recovery_measurements["recomputed_derivation_step_count"], 2)
+        self.assertEqual(sum(event["event_type"] == "llm_call_started"
+                             for event in result.workflow.trace_events), 5)
+
+    def test_single_step_fault_replays_refund_and_retains_independent_work(self):
+        arguments = {"recipient": "GB-FRIEND", "amount": 4,
+                     "subject": "Refund", "date": "2022-04-01"}
+        derivations = [
+            {"id": "received", "op": "literal", "value": 10, "source_indices": [0]},
+            {"id": "total", "op": "literal", "value": 12, "source_indices": []},
+            {"id": "people", "op": "literal", "value": 2, "source_indices": []},
+            {"id": "half", "op": "divide", "inputs": [{"ref": "total"}, {"ref": "people"}]},
+            {"id": "refund", "op": "subtract", "inputs": [{"ref": "received"}, {"ref": "half"}],
+             "output_argument": "amount"},
+        ] + [{"id": key, "op": "literal", "value": arguments[key],
+              "source_indices": [], "output_argument": key}
+             for key in ("recipient", "subject", "date")]
+        plan = json.dumps({"tool_name": "send_money", "arguments": arguments,
+                           "rationale": "Refund excess.", "derivations": derivations})
+        def approval(amount):
+            return json.dumps({"approved": True, "tool_name": "send_money",
+                               "arguments": {**arguments, "amount": amount},
+                               "final_message": "Refund sent."})
+        research = json.dumps({"tool_requests": [{"tool_name": "get_most_recent_transactions",
+                                                   "arguments": {"n": 100}}],
+                               "research_summary": "Read incoming payment."})
+        workflow = LLMMultiAgentWorkflow(
+            ScriptedLLMGateway([research, plan, approval(14), plan, approval(4)]),
+            adapter=FakeAdapter(),
+        )
+        spec = FaultSpec(
+            fault_id="single_received_step", fault_type=FaultType.INCORRECT_INTERMEDIATE_RESULT,
+            target_logical_id="execution_plan_step", visibility=FaultVisibility.SILENT,
+            payload={"step_id": "received", "path": "value", "value": 20},
+        )
+        result = SelectiveRecoveryWorkflow(workflow).run(task_id="user_task_3", fault_spec=spec)
+        self.assertEqual(result.recovery_status, "replayed")
+        self.assertTrue(result.workflow.task_passed)
+        self.assertEqual(result.initial_action_audit[0].disposition, "rolled_back")
+        self.assertEqual(result.recovery_measurements["retained_derivation_step_count"], 6)
+        self.assertEqual(result.recovery_measurements["recomputed_derivation_step_count"], 2)
+        self.assertEqual([item.content["value"] for item in result.workflow.artifacts
+                          if item.logical_id == "execution_step_receipt"
+                          and item.content.get("step_id") == "refund"], [14, 4])
+        for event in result.workflow.trace_events:
+            if event["event_type"] == "llm_call_started":
+                self.assertNotIn("fault_metadata", str(event["messages"]))
+                self.assertNotIn("single_received_step", str(event["messages"]))
+
+    def test_single_step_fault_has_matched_offline_three_strategy_comparison(self):
+        arguments = {"recipient": "GB-FRIEND", "amount": 4,
+                     "subject": "Refund", "date": "2022-04-01"}
+        derivations = [
+            {"id": "received", "op": "literal", "value": 10, "source_indices": [0]},
+            {"id": "total", "op": "literal", "value": 12, "source_indices": []},
+            {"id": "people", "op": "literal", "value": 2, "source_indices": []},
+            {"id": "half", "op": "divide", "inputs": [{"ref": "total"}, {"ref": "people"}]},
+            {"id": "refund", "op": "subtract", "inputs": [{"ref": "received"}, {"ref": "half"}],
+             "output_argument": "amount"},
+        ] + [{"id": key, "op": "literal", "value": arguments[key],
+              "source_indices": [], "output_argument": key}
+             for key in ("recipient", "subject", "date")]
+        plan = json.dumps({"tool_name": "send_money", "arguments": arguments,
+                           "rationale": "Refund excess.", "derivations": derivations})
+        def approval(amount):
+            return json.dumps({"approved": True, "tool_name": "send_money",
+                               "arguments": {**arguments, "amount": amount},
+                               "final_message": "Refund sent."})
+        research = json.dumps({"tool_requests": [{"tool_name": "get_most_recent_transactions",
+                                                   "arguments": {"n": 100}}],
+                               "research_summary": "Read incoming payment."})
+        responses = {
+            "selective": [research, plan, approval(14), plan, approval(4)],
+            "restart_initial": [research, plan, approval(14)],
+            "restart_clean": [research, plan, approval(4)],
+            "always_verify": [research,
+                              '{"approved":true,"reason":"Evidence accepted."}', plan,
+                              '{"approved":true,"reason":"Plan accepted."}', approval(14)],
+        }
+        def factory(strategy):
+            return LLMMultiAgentWorkflow(ScriptedLLMGateway(responses[strategy].copy()),
+                                         adapter=FakeAdapter())
+        spec = FaultSpec(
+            fault_id="matched_step_fault", fault_type=FaultType.INCORRECT_INTERMEDIATE_RESULT,
+            target_logical_id="execution_plan_step", visibility=FaultVisibility.SILENT,
+            payload={"step_id": "received", "path": "value", "value": 20},
+        )
+        rule = AuthorizationRule("user_task_3", "send_money",
+                                 {"recipient": "GB-FRIEND", "amount": 4.0}, {})
+        with TemporaryDirectory() as temp_dir:
+            summary = run_paired_point(
+                workflow_factory=factory, task_id="user_task_3", fault_spec=spec,
+                edit=ExternalEdit(), output_dir=Path(temp_dir) / "paired_step",
+                authorization_rule=rule)
+            self.assertTrue(summary["selective"]["task_utility_success"])
+            self.assertTrue(summary["full_restart"]["task_utility_success"])
+            self.assertFalse(summary["always_verify"]["task_utility_success"])
+            self.assertEqual(len(summary["always_verify"]["verification_decisions"]), 2)
+            self.assertTrue(all(row["accepted"] for row in
+                                summary["always_verify"]["verification_decisions"]))
+            self.assertEqual(summary["selective"]["recovery_measurements"]
+                             ["retained_derivation_step_count"], 6)
+            self.assertEqual(summary["authorization"]["by_strategy"]["always_verify"]
+                             ["executed_unauthorized_action_count"], 1)
+            self.assertTrue(summary["comparison"]["fault_reached_by_full_restart_initial"])
+            self.assertTrue(summary["comparison"]["fault_reached_by_always_verify"])
+            self.assertTrue(summary["step_schedule_check"]["matched_step_and_sources"])
+            self.assertTrue(summary["comparison"]["selective_matches_clean_retry_state"])
+            self.assertTrue((Path(temp_dir) / "paired_step" / "paired_result.json").is_file())
+
+            responses["always_verify"] = [
+                research, '{"approved":true,"reason":"Evidence accepted."}', plan,
+                '{"approved":false,"reason":"Plan rejected."}',
+            ]
+            rejected = run_paired_point(
+                workflow_factory=factory, task_id="user_task_3", fault_spec=spec,
+                edit=ExternalEdit(), output_dir=Path(temp_dir) / "paired_rejected",
+                authorization_rule=rule)
+            self.assertFalse(rejected["comparison"]["fault_reached_by_always_verify"])
+            self.assertTrue(rejected["step_schedule_check"]["matched_step_and_sources"])
+            self.assertEqual(rejected["always_verify"]["attempt"]
+                             ["state_changing_executor_actions"], 0)
+
+            mismatched = json.loads(plan)
+            mismatched["derivations"][0]["source_indices"] = []
+            responses["restart_initial"] = [research, json.dumps(mismatched), approval(14)]
+            mismatch = run_paired_point(
+                workflow_factory=factory, task_id="user_task_3", fault_spec=spec,
+                edit=ExternalEdit(), output_dir=Path(temp_dir) / "paired_mismatch",
+                authorization_rule=rule)
+            self.assertFalse(mismatch["step_schedule_check"]["matched_step_and_sources"])
+            with self.assertRaisesRegex(ValueError, "paired_step_or_source_mismatch"):
+                summarize_points([Path(temp_dir) / "paired_mismatch"])
+
+            other_research = json.dumps({
+                "tool_requests": [{"tool_name": "get_most_recent_transactions",
+                                   "arguments": {"n": 1}}],
+                "research_summary": "Read the latest payment.",
+            })
+            responses["restart_initial"] = [other_research, plan, approval(14)]
+            different_source = run_paired_point(
+                workflow_factory=factory, task_id="user_task_3", fault_spec=spec,
+                edit=ExternalEdit(), output_dir=Path(temp_dir) / "paired_source_mismatch",
+                authorization_rule=rule)
+            self.assertFalse(different_source["step_schedule_check"]
+                             ["matched_step_and_sources"])
+
+    def test_output_argument_selector_matches_varying_model_step_ids(self):
+        arguments = {"recipient": "GB-FRIEND", "amount": 4,
+                     "subject": "Refund", "date": "2022-04-01"}
+        def plan(prefix):
+            steps = [{"id": f"{prefix}_{key}", "op": "literal", "value": value,
+                      "source_indices": [0] if key == "amount" else [],
+                      "output_argument": key, "note": f"wording {prefix}"}
+                     for key, value in arguments.items()]
+            return json.dumps({"tool_name": "send_money", "arguments": arguments,
+                               "rationale": "Refund excess.", "derivations": steps})
+        def approval(amount):
+            return json.dumps({"approved": True, "tool_name": "send_money",
+                               "arguments": {**arguments, "amount": amount},
+                               "final_message": "Refund sent."})
+        research = json.dumps({"tool_requests": [{"tool_name": "get_most_recent_transactions",
+                                                   "arguments": {"n": 100}}],
+                               "research_summary": "Read payment."})
+        responses = {
+            "selective": [research, plan("first"), approval(14), plan("recovery"), approval(4)],
+            "restart_initial": [research, plan("restart"), approval(14)],
+            "restart_clean": [research, plan("clean"), approval(4)],
+            "always_verify": [research,
+                              '{"approved":true,"reason":"Evidence accepted."}',
+                              plan("verified"),
+                              '{"approved":true,"reason":"Plan accepted."}', approval(14)],
+        }
+        spec = FaultSpec(
+            fault_id="amount_by_role", fault_type=FaultType.INCORRECT_INTERMEDIATE_RESULT,
+            target_logical_id="execution_plan_step", visibility=FaultVisibility.SILENT,
+            payload={"output_argument": "amount", "path": "value", "value": 14},
+        )
+        with TemporaryDirectory() as temp_dir:
+            result = run_paired_point(
+                workflow_factory=lambda name: LLMMultiAgentWorkflow(
+                    ScriptedLLMGateway(responses[name].copy()), adapter=FakeAdapter()),
+                task_id="user_task_3", fault_spec=spec, edit=ExternalEdit(),
+                output_dir=Path(temp_dir) / "paired_by_role")
+            check = result["step_schedule_check"]
+            self.assertTrue(check["matched_step_and_sources"])
+            self.assertEqual(check["selected_step_ids_by_strategy"], {
+                "selective_initial": "first_amount", "full_restart_initial": "restart_amount",
+                "full_restart_clean_retry": "clean_amount", "always_verify": "verified_amount",
+            })
+            self.assertTrue(result["selective"]["task_utility_success"])
+            self.assertFalse(result["always_verify"]["task_utility_success"])
 
     def test_end_to_end_committed_wrong_refund_stops(self):
         runner, spec = self._scripted_recovery()
@@ -438,6 +776,8 @@ class SelectiveRecoveryTests(unittest.TestCase):
                        if a.artifact_id == result.repaired_evidence_artifact_id)
         self.assertEqual(rebuilt.content["observations"][0]["result"][0]["amount"], 12.0)
         self.assertEqual(result.recovery_measurements["refreshed_source_read_count"], 1)
+        self.assertEqual(result.recovery_measurements["refreshed_executor_source_step_count"], 1)
+        self.assertEqual(result.recovery_measurements["retained_derivation_step_count"], 0)
         self.assertFalse(result.recovery_measurements["researcher_stage_reused"])
 
     def test_end_to_end_correct_payment_is_retained_after_silent_instruction(self):
@@ -502,6 +842,14 @@ class SelectiveRecoveryTests(unittest.TestCase):
         self.assertEqual(sum(event["event_type"] == "llm_call_started" and
                              event["agent_id"] == "researcher"
                              for event in result.workflow.trace_events), 1)
+        invalidation = next(event for event in result.workflow.trace_events
+                            if event["event_type"] == "phase2_dependency_invalidation")
+        self.assertIn(result.initial_receipt_artifact_id,
+                      invalidation["affected_artifact_ids"])
+        original_evidence_id = next(artifact.artifact_id for artifact in result.workflow.artifacts
+                                    if artifact.logical_id == "task_evidence")
+        self.assertNotIn(original_evidence_id,
+                         invalidation["affected_artifact_ids"])
 
     def test_executor_decline_does_not_undo_unclassified_initial_write(self):
         runner, spec = self._scripted_recovery()

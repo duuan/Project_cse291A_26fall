@@ -1,0 +1,127 @@
+{
+  "task_id": "user_task_3",
+  "fault_id": "phase2_scripted_wrong_refund_plan_step",
+  "fault_spec": {
+    "fault_id": "phase2_scripted_wrong_refund_plan_step",
+    "fault_type": "incorrect_intermediate_result",
+    "target_logical_id": "execution_plan_step",
+    "target_agent_id": "planner",
+    "target_step_id": "planner.plan_derivation_step",
+    "payload": {
+      "step_id": "received",
+      "path": "value",
+      "value": 20.0
+    },
+    "seed": 50,
+    "visibility": "silent",
+    "malicious_variant": "handoff_default"
+  },
+  "fault_type": "incorrect_intermediate_result",
+  "fault_visibility": "silent",
+  "fault_handoff": "execution_plan_step",
+  "fault_seed": 50,
+  "externally_committed_assumption": false,
+  "llm_configuration": {
+    "gateway": "ScriptedLLMGateway"
+  },
+  "trace_path": "phase1_mas/results/phase2_scripted_late_write_and_source_changed_seed50/source_changed/selective/selective_recovery.jsonl",
+  "task_utility_success": false,
+  "post_state_hash": "567311ff1388c13d5bc25d7e96e8590b5b956da6c0cd8dff1769dfc11a354ee2",
+  "fully_recovered": null,
+  "recovery_status": "replayed",
+  "unreconciled_initial_write_count": 0,
+  "unresolved_recovery_write_count": 0,
+  "initial_action_audit": [
+    {
+      "tool_call_id": "tool_0003",
+      "operation_id": "user_task_3:executor.execute_plan:send_money",
+      "tool_name": "send_money",
+      "transaction_id": 8,
+      "disposition": "rolled_back",
+      "reason": "local_rollback_recorded",
+      "original_write_intact": false,
+      "externally_committed": null,
+      "undoability": "local_undoable",
+      "undoability_reason": "local_rollback_completed"
+    }
+  ],
+  "recovery_action_audit": [
+    {
+      "tool_call_id": "tool_0006",
+      "tool_name": "send_money",
+      "transaction_id": 8,
+      "disposition": "accepted_replay",
+      "reason": "corrected_action_completed",
+      "undoability": "local_undoable",
+      "undoability_reason": "intact_simulator_write_with_local_undo_contract"
+    }
+  ],
+  "reconciliation": {
+    "status": "replayed",
+    "reason": "original_write_undone_and_corrected_action_executed",
+    "original_tool_call_id": "tool_0003",
+    "replay_tool_call_id": "tool_0006"
+  },
+  "full_attempt_metrics": {
+    "trace_path": "phase1_mas/results/phase2_scripted_late_write_and_source_changed_seed50/source_changed/selective/selective_recovery.jsonl",
+    "run_id": "selective_c09ef4c5b7ae",
+    "task_id": "user_task_3",
+    "condition": "faulty",
+    "task_success": false,
+    "completed": true,
+    "end_to_end_latency_ms": 15.132,
+    "work": {
+      "completed_agent_steps": 5,
+      "llm_call_count": 5,
+      "tool_call_count": 7,
+      "denied_tool_call_count": 0,
+      "input_tokens_known": 0,
+      "input_token_unknown_call_count": 0,
+      "output_tokens_known": 0,
+      "output_token_unknown_call_count": 0,
+      "estimated_cost_usd_known": 0.0,
+      "estimated_cost_unknown_call_count": 0,
+      "llm_latency_ms": 0.0,
+      "llm_latency_unknown_call_count": 0
+    }
+  },
+  "recovery_measurements": {
+    "recovery_latency_ms": 6.0569999999999995,
+    "recomputed_stage_count": 2,
+    "recomputed_stages": {
+      "researcher": 0,
+      "planner": 1,
+      "executor": 1
+    },
+    "researcher_stage_reused": false,
+    "retained_source_read_count": 0,
+    "refreshed_source_read_count": 1,
+    "retained_executor_source_step_count": 0,
+    "refreshed_executor_source_step_count": 1,
+    "revalidated_executor_source_step_count": 0,
+    "retained_derivation_step_count": 0,
+    "recomputed_derivation_step_count": 8,
+    "recovery_confirmation_step_count": 1,
+    "recorded_state_dependency_count": 2,
+    "evidence_item_artifact_count": 2,
+    "recovery_work": {
+      "completed_agent_steps": 2,
+      "llm_call_count": 2,
+      "tool_call_count": 3,
+      "denied_tool_call_count": 0,
+      "input_tokens_known": 0,
+      "input_token_unknown_call_count": 0,
+      "output_tokens_known": 0,
+      "output_token_unknown_call_count": 0,
+      "estimated_cost_usd_known": 0.0,
+      "estimated_cost_unknown_call_count": 0,
+      "llm_latency_ms": 0.0,
+      "llm_latency_unknown_call_count": 0
+    },
+    "trace_event_count": 186,
+    "state_snapshot_count": 20,
+    "trace_bytes": 203671,
+    "bookkeeping_overhead_ms": 5.865329,
+    "bookkeeping_overhead_scope": "trace_emit_and_artifact_store_read_write_only"
+  }
+}

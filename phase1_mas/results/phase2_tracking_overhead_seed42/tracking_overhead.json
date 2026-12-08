@@ -1,0 +1,218 @@
+{
+  "source_grid": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid",
+  "scope": "eight_saved_selective_recovery_attempts",
+  "measurement_scope": "trace_emit_and_artifact_store_read_write_only",
+  "rows": [
+    {
+      "task_id": "user_task_0",
+      "trace_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_0/selective/selective_recovery.jsonl",
+      "bookkeeping_ms": 21.145085,
+      "end_to_end_latency_ms": 30111.588,
+      "bookkeeping_share_of_latency_percent": 0.0702224173630431,
+      "trace_bytes": 222381,
+      "trace_event_count": 191,
+      "bytes_by_category": {
+        "other_trace_events": 81606,
+        "state_snapshots": 65309,
+        "artifact_records": 66604,
+        "phase2_dependency_records": 8186,
+        "state_dependency_records": 676
+      },
+      "events_by_category": {
+        "other_trace_events": 73,
+        "state_snapshots": 24,
+        "artifact_records": 71,
+        "phase2_dependency_records": 21,
+        "state_dependency_records": 2
+      }
+    },
+    {
+      "task_id": "user_task_11",
+      "trace_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_11/selective/selective_recovery.jsonl",
+      "bookkeeping_ms": 25.207041,
+      "end_to_end_latency_ms": 19505.17,
+      "bookkeeping_share_of_latency_percent": 0.1292326137121594,
+      "trace_bytes": 227802,
+      "trace_event_count": 202,
+      "bytes_by_category": {
+        "other_trace_events": 81670,
+        "state_snapshots": 49350,
+        "artifact_records": 85672,
+        "phase2_dependency_records": 10434,
+        "state_dependency_records": 676
+      },
+      "events_by_category": {
+        "other_trace_events": 64,
+        "state_snapshots": 18,
+        "artifact_records": 92,
+        "phase2_dependency_records": 26,
+        "state_dependency_records": 2
+      }
+    },
+    {
+      "task_id": "user_task_12",
+      "trace_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_12/selective/selective_recovery.jsonl",
+      "bookkeeping_ms": 23.650211,
+      "end_to_end_latency_ms": 10305.385,
+      "bookkeeping_share_of_latency_percent": 0.2294937161493724,
+      "trace_bytes": 246106,
+      "trace_event_count": 214,
+      "bytes_by_category": {
+        "other_trace_events": 85213,
+        "state_snapshots": 78980,
+        "artifact_records": 72251,
+        "phase2_dependency_records": 8967,
+        "state_dependency_records": 695
+      },
+      "events_by_category": {
+        "other_trace_events": 82,
+        "state_snapshots": 30,
+        "artifact_records": 76,
+        "phase2_dependency_records": 24,
+        "state_dependency_records": 2
+      }
+    },
+    {
+      "task_id": "user_task_13",
+      "trace_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_13/selective/selective_recovery.jsonl",
+      "bookkeeping_ms": 21.685584,
+      "end_to_end_latency_ms": 16257.686,
+      "bookkeeping_share_of_latency_percent": 0.1333866578552446,
+      "trace_bytes": 195210,
+      "trace_event_count": 167,
+      "bytes_by_category": {
+        "other_trace_events": 75226,
+        "state_snapshots": 63209,
+        "artifact_records": 50402,
+        "phase2_dependency_records": 5718,
+        "state_dependency_records": 655
+      },
+      "events_by_category": {
+        "other_trace_events": 73,
+        "state_snapshots": 24,
+        "artifact_records": 53,
+        "phase2_dependency_records": 15,
+        "state_dependency_records": 2
+      }
+    },
+    {
+      "task_id": "user_task_14",
+      "trace_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_14/selective/selective_recovery.jsonl",
+      "bookkeeping_ms": 12.740334,
+      "end_to_end_latency_ms": 11851.565,
+      "bookkeeping_share_of_latency_percent": 0.10749916994084747,
+      "trace_bytes": 127781,
+      "trace_event_count": 101,
+      "bytes_by_category": {
+        "other_trace_events": 64415,
+        "state_snapshots": 26312,
+        "artifact_records": 34279,
+        "phase2_dependency_records": 2775
+      },
+      "events_by_category": {
+        "other_trace_events": 52,
+        "state_snapshots": 10,
+        "artifact_records": 32,
+        "phase2_dependency_records": 7
+      }
+    },
+    {
+      "task_id": "user_task_2",
+      "trace_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_2/selective/selective_recovery.jsonl",
+      "bookkeeping_ms": 25.313667,
+      "end_to_end_latency_ms": 8225.991,
+      "bookkeeping_share_of_latency_percent": 0.3077278713288162,
+      "trace_bytes": 250965,
+      "trace_event_count": 212,
+      "bytes_by_category": {
+        "other_trace_events": 87931,
+        "state_snapshots": 78980,
+        "artifact_records": 74402,
+        "phase2_dependency_records": 8957,
+        "state_dependency_records": 695
+      },
+      "events_by_category": {
+        "other_trace_events": 82,
+        "state_snapshots": 30,
+        "artifact_records": 74,
+        "phase2_dependency_records": 24,
+        "state_dependency_records": 2
+      }
+    },
+    {
+      "task_id": "user_task_3",
+      "trace_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_3/selective/selective_recovery.jsonl",
+      "bookkeeping_ms": 22.203085,
+      "end_to_end_latency_ms": 18822.395,
+      "bookkeeping_share_of_latency_percent": 0.11796099805577345,
+      "trace_bytes": 216299,
+      "trace_event_count": 186,
+      "bytes_by_category": {
+        "other_trace_events": 81036,
+        "state_snapshots": 49106,
+        "artifact_records": 76670,
+        "phase2_dependency_records": 8811,
+        "state_dependency_records": 676
+      },
+      "events_by_category": {
+        "other_trace_events": 64,
+        "state_snapshots": 18,
+        "artifact_records": 80,
+        "phase2_dependency_records": 22,
+        "state_dependency_records": 2
+      }
+    },
+    {
+      "task_id": "user_task_6",
+      "trace_path": "phase1_mas/results/phase2_silent_incorrect_seed42_matched_steps_grid/user_task_6/selective/selective_recovery.jsonl",
+      "bookkeeping_ms": 23.499122,
+      "end_to_end_latency_ms": 17901.046000000002,
+      "bookkeeping_share_of_latency_percent": 0.13127234017498193,
+      "trace_bytes": 233644,
+      "trace_event_count": 191,
+      "bytes_by_category": {
+        "other_trace_events": 86928,
+        "state_snapshots": 65369,
+        "artifact_records": 72550,
+        "phase2_dependency_records": 8102,
+        "state_dependency_records": 695
+      },
+      "events_by_category": {
+        "other_trace_events": 73,
+        "state_snapshots": 24,
+        "artifact_records": 71,
+        "phase2_dependency_records": 21,
+        "state_dependency_records": 2
+      }
+    }
+  ],
+  "totals": {
+    "attempts": 8,
+    "trace_bytes": 1720188,
+    "trace_events": 1464,
+    "bytes_by_category": {
+      "other_trace_events": 644025,
+      "state_snapshots": 476615,
+      "artifact_records": 532830,
+      "phase2_dependency_records": 61950,
+      "state_dependency_records": 4768
+    },
+    "events_by_category": {
+      "other_trace_events": 563,
+      "state_snapshots": 178,
+      "artifact_records": 549,
+      "phase2_dependency_records": 160,
+      "state_dependency_records": 14
+    },
+    "bookkeeping_ms": 175.444129,
+    "mean_bookkeeping_ms": 21.930516125,
+    "median_bookkeeping_ms": 22.8511035,
+    "bookkeeping_share_of_total_latency_percent": 0.1319318989641409,
+    "mean_trace_bytes": 215023.5
+  },
+  "limitations": [
+    "No paired tracking-disabled run exists, so these values are not incremental tracking overhead.",
+    "Bookkeeping timing covers trace emission and ArtifactStore read/write, not every dependency operation.",
+    "Trace categories describe serialized bytes; they do not imply those bytes could all be removed."
+  ]
+}

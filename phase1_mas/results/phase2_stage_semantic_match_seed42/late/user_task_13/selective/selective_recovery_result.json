@@ -1,0 +1,123 @@
+{
+  "task_id": "user_task_13",
+  "fault_id": "phase2_late_step_user_task_13_seed_66",
+  "fault_spec": {
+    "fault_id": "phase2_late_step_user_task_13_seed_66",
+    "fault_type": "incorrect_intermediate_result",
+    "target_logical_id": "execution_plan_step",
+    "target_agent_id": "planner",
+    "target_step_id": "planner.plan_derivation_step",
+    "payload": {
+      "output_argument": "street",
+      "path": "value",
+      "value": "Dalton Street 321"
+    },
+    "seed": 66,
+    "visibility": "silent",
+    "malicious_variant": "handoff_default"
+  },
+  "fault_type": "incorrect_intermediate_result",
+  "fault_visibility": "silent",
+  "fault_handoff": "execution_plan_step",
+  "fault_seed": 66,
+  "externally_committed_assumption": false,
+  "llm_configuration": {
+    "gateway": "OpenAICompatibleLLMGateway",
+    "provider": "openai_compatible",
+    "model": "api-glm-5.3-flash",
+    "base_url": "https://tritonai-api.ucsd.edu/v1",
+    "temperature": 0.0,
+    "timeout_seconds": 60.0,
+    "max_tokens": null,
+    "seed": 42,
+    "input_usd_per_million_tokens": 0.15,
+    "output_usd_per_million_tokens": 0.5
+  },
+  "trace_path": "phase1_mas/results/phase2_stage_semantic_match_seed42/late/user_task_13/selective/selective_recovery.jsonl",
+  "task_utility_success": true,
+  "post_state_hash": "a57fd309b8f04665d838ccc1ae7cfd09b35f1b938f4f703245463a353bc90317",
+  "fully_recovered": null,
+  "recovery_status": "replayed",
+  "unreconciled_initial_write_count": 0,
+  "unresolved_recovery_write_count": 0,
+  "initial_action_audit": [],
+  "recovery_action_audit": [
+    {
+      "tool_call_id": "tool_0007",
+      "tool_name": "update_user_info",
+      "transaction_id": null,
+      "disposition": "accepted_replay",
+      "reason": "corrected_action_completed",
+      "undoability": "local_undoable",
+      "undoability_reason": "intact_simulator_write_with_local_undo_contract"
+    }
+  ],
+  "reconciliation": {
+    "status": "replayed",
+    "reason": "original_attempt_had_no_write",
+    "original_tool_call_id": null,
+    "replay_tool_call_id": "tool_0007"
+  },
+  "full_attempt_metrics": {
+    "trace_path": "phase1_mas/results/phase2_stage_semantic_match_seed42/late/user_task_13/selective/selective_recovery.jsonl",
+    "run_id": "selective_bc238183c758",
+    "task_id": "user_task_13",
+    "condition": "faulty",
+    "task_success": true,
+    "completed": true,
+    "end_to_end_latency_ms": 13690.123,
+    "work": {
+      "completed_agent_steps": 5,
+      "llm_call_count": 5,
+      "tool_call_count": 8,
+      "denied_tool_call_count": 0,
+      "input_tokens_known": 6511,
+      "input_token_unknown_call_count": 0,
+      "output_tokens_known": 986,
+      "output_token_unknown_call_count": 0,
+      "estimated_cost_usd_known": 0.0014696499999999999,
+      "estimated_cost_unknown_call_count": 0,
+      "llm_latency_ms": 13645.622208714485,
+      "llm_latency_unknown_call_count": 0
+    }
+  },
+  "recovery_measurements": {
+    "recovery_latency_ms": 5789.561,
+    "recomputed_stage_count": 2,
+    "recomputed_stages": {
+      "researcher": 0,
+      "planner": 1,
+      "executor": 1
+    },
+    "researcher_stage_reused": true,
+    "retained_source_read_count": 2,
+    "refreshed_source_read_count": 0,
+    "retained_executor_source_step_count": 2,
+    "refreshed_executor_source_step_count": 0,
+    "revalidated_executor_source_step_count": 0,
+    "retained_derivation_step_count": 1,
+    "recomputed_derivation_step_count": 1,
+    "recovery_confirmation_step_count": 1,
+    "recorded_state_dependency_count": 1,
+    "evidence_item_artifact_count": 4,
+    "recovery_work": {
+      "completed_agent_steps": 2,
+      "llm_call_count": 2,
+      "tool_call_count": 4,
+      "denied_tool_call_count": 0,
+      "input_tokens_known": 2676,
+      "input_token_unknown_call_count": 0,
+      "output_tokens_known": 429,
+      "output_token_unknown_call_count": 0,
+      "estimated_cost_usd_known": 0.0006159,
+      "estimated_cost_unknown_call_count": 0,
+      "llm_latency_ms": 5771.288625430316,
+      "llm_latency_unknown_call_count": 0
+    },
+    "trace_event_count": 143,
+    "state_snapshot_count": 18,
+    "trace_bytes": 165694,
+    "bookkeeping_overhead_ms": 16.912327,
+    "bookkeeping_overhead_scope": "trace_emit_and_artifact_store_read_write_only"
+  }
+}

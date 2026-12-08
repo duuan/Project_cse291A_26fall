@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from copy import deepcopy
+from time import perf_counter_ns
 from typing import Any
 
 from .models import Artifact, ArtifactValidity, stable_hash
@@ -26,6 +27,7 @@ class ArtifactStore:
         self.trace = trace
         self._by_logical_id: dict[str, list[Artifact]] = defaultdict(list)
         self._consumer_steps: dict[str, set[str]] = defaultdict(set)
+        self.bookkeeping_ns = 0
 
     def write(
         self,
@@ -38,6 +40,7 @@ class ArtifactStore:
     ) -> Artifact:
         """Create a new immutable version and record incoming dependencies."""
 
+        started_ns = perf_counter_ns()
         version = len(self._by_logical_id[logical_id]) + 1
         artifact = Artifact(
             artifact_id=f"{logical_id}:v{version}",
@@ -52,6 +55,7 @@ class ArtifactStore:
             validity=validity,
         )
         self._by_logical_id[logical_id].append(artifact)
+        self.bookkeeping_ns += perf_counter_ns() - started_ns
         self.trace.emit(
             "artifact_written",
             artifact=artifact,
@@ -68,6 +72,7 @@ class ArtifactStore:
     ) -> Artifact:
         """Read the latest version by default and trace which consumer used it."""
 
+        started_ns = perf_counter_ns()
         versions = self._by_logical_id.get(logical_id, [])
         if not versions:
             raise ArtifactNotFoundError(f"No artifact exists for logical id {logical_id!r}")
@@ -79,6 +84,7 @@ class ArtifactStore:
             raise ArtifactNotFoundError(f"No version {version} exists for artifact {logical_id!r}")
 
         self._consumer_steps[artifact.artifact_id].add(consumer_step_id)
+        self.bookkeeping_ns += perf_counter_ns() - started_ns
         self.trace.emit(
             "artifact_read",
             artifact_id=artifact.artifact_id,

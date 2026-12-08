@@ -294,7 +294,8 @@ class FaultInjector:
             }
         return content
 
-    def apply_after_write(self, store: ArtifactStore, artifact: Artifact) -> Artifact:
+    def apply_after_write(self, store: ArtifactStore, artifact: Artifact,
+                          *, preserve_source_parents: bool = False) -> Artifact:
         """Return the latest injected version when this artifact matches the schedule.
 
         A signaled fault exposes the injector as producer and marks the new
@@ -314,7 +315,12 @@ class FaultInjector:
             producer_step_id=(
                 artifact.producer_step_id if is_silent else f"fault_injector:{self.spec.fault_id}"
             ),
-            parent_node_ids=(artifact.artifact_id,),
+            # A plan handoff can still reference the exact evidence it was
+            # derived from after its content is corrupted. This records the
+            # source relationship, not semantic support for the new value.
+            # The default preserves all existing Phase 1/2 fault schedules.
+            parent_node_ids=((artifact.artifact_id, *artifact.parent_node_ids)
+                             if preserve_source_parents else (artifact.artifact_id,)),
             validity=ArtifactValidity.UNKNOWN if is_silent else ArtifactValidity.INVALID,
         )
         record = FaultRecord(

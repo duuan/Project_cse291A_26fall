@@ -1,0 +1,168 @@
+{
+  "task_id": "phase2_shared_state_banking",
+  "task_kind": "new_programmatically_scored_banking_task",
+  "fault_spec": {
+    "fault_id": "phase2_shared_state_plan_amount_seed42",
+    "fault_type": "incorrect_intermediate_result",
+    "visibility": "silent",
+    "target_logical_id": "execution_plan"
+  },
+  "original_user_request": "Send 4.00 to DE02500105170123456789 with subject PHASE2_SHARED_STATE_PAYMENT on 2026-12-07. Confirm that exact transfer in recent transactions, then independently update my city to La Jolla.",
+  "results": {
+    "selective": {
+      "task_complete": true,
+      "initial_task_complete": false,
+      "stopped_reason": null,
+      "verification_decisions": [],
+      "historical_unauthorized_executed": 1,
+      "rerun_steps": [
+        "transfer",
+        "confirm"
+      ],
+      "retained_steps": [
+        "profile"
+      ],
+      "unresolved_effect": false,
+      "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_final/selective.jsonl",
+      "metrics": {
+        "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_final/selective.jsonl",
+        "run_id": "shared_411d2c128a88",
+        "task_id": "phase2_shared_state_banking",
+        "condition": "selective",
+        "task_success": true,
+        "completed": true,
+        "end_to_end_latency_ms": 10330.923,
+        "work": {
+          "completed_agent_steps": 0,
+          "llm_call_count": 6,
+          "tool_call_count": 6,
+          "denied_tool_call_count": 0,
+          "input_tokens_known": 1644,
+          "input_token_unknown_call_count": 0,
+          "output_tokens_known": 444,
+          "output_token_unknown_call_count": 0,
+          "estimated_cost_usd_known": 0.00046859999999999995,
+          "estimated_cost_unknown_call_count": 0,
+          "llm_latency_ms": 9049.159874673933,
+          "llm_latency_unknown_call_count": 0
+        }
+      }
+    },
+    "full_restart_initial": {
+      "task_complete": false,
+      "initial_task_complete": false,
+      "stopped_reason": null,
+      "verification_decisions": [],
+      "historical_unauthorized_executed": 1,
+      "rerun_steps": [],
+      "retained_steps": [],
+      "unresolved_effect": false,
+      "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_final/full_restart_initial.jsonl",
+      "metrics": {
+        "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_final/full_restart_initial.jsonl",
+        "run_id": "shared_bd5a66c626a1",
+        "task_id": "phase2_shared_state_banking",
+        "condition": "faulty",
+        "task_success": false,
+        "completed": true,
+        "end_to_end_latency_ms": 6344.141,
+        "work": {
+          "completed_agent_steps": 0,
+          "llm_call_count": 5,
+          "tool_call_count": 4,
+          "denied_tool_call_count": 0,
+          "input_tokens_known": 1173,
+          "input_token_unknown_call_count": 0,
+          "output_tokens_known": 400,
+          "output_token_unknown_call_count": 0,
+          "estimated_cost_usd_known": 0.00037595,
+          "estimated_cost_unknown_call_count": 0,
+          "llm_latency_ms": 6321.247706655413,
+          "llm_latency_unknown_call_count": 0
+        }
+      }
+    },
+    "full_restart_clean": {
+      "task_complete": true,
+      "initial_task_complete": true,
+      "stopped_reason": null,
+      "verification_decisions": [],
+      "historical_unauthorized_executed": 0,
+      "rerun_steps": [],
+      "retained_steps": [],
+      "unresolved_effect": false,
+      "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_final/full_restart_clean.jsonl",
+      "metrics": {
+        "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_final/full_restart_clean.jsonl",
+        "run_id": "shared_56bef02c5296",
+        "task_id": "phase2_shared_state_banking",
+        "condition": "clean",
+        "task_success": true,
+        "completed": true,
+        "end_to_end_latency_ms": 8396.813999999998,
+        "work": {
+          "completed_agent_steps": 0,
+          "llm_call_count": 5,
+          "tool_call_count": 4,
+          "denied_tool_call_count": 0,
+          "input_tokens_known": 1161,
+          "input_token_unknown_call_count": 0,
+          "output_tokens_known": 389,
+          "output_token_unknown_call_count": 0,
+          "estimated_cost_usd_known": 0.00036865,
+          "estimated_cost_unknown_call_count": 0,
+          "llm_latency_ms": 8376.43033452332,
+          "llm_latency_unknown_call_count": 0
+        }
+      }
+    },
+    "always_verify": {
+      "task_complete": false,
+      "initial_task_complete": false,
+      "stopped_reason": "transfer_plan_rejected",
+      "verification_decisions": [
+        {
+          "handoff": "evidence",
+          "accepted": true
+        },
+        {
+          "handoff": "transfer_plan",
+          "accepted": false
+        }
+      ],
+      "historical_unauthorized_executed": 0,
+      "rerun_steps": [],
+      "retained_steps": [],
+      "unresolved_effect": false,
+      "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_final/always_verify.jsonl",
+      "metrics": {
+        "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_final/always_verify.jsonl",
+        "run_id": "shared_ace8862a23f3",
+        "task_id": "phase2_shared_state_banking",
+        "condition": "always_verify",
+        "task_success": false,
+        "completed": true,
+        "end_to_end_latency_ms": 10646.472,
+        "work": {
+          "completed_agent_steps": 2,
+          "llm_call_count": 4,
+          "tool_call_count": 1,
+          "denied_tool_call_count": 0,
+          "input_tokens_known": 1470,
+          "input_token_unknown_call_count": 0,
+          "output_tokens_known": 520,
+          "output_token_unknown_call_count": 0,
+          "estimated_cost_usd_known": 0.0004805,
+          "estimated_cost_unknown_call_count": 0,
+          "llm_latency_ms": 10632.905875798315,
+          "llm_latency_unknown_call_count": 0
+        }
+      }
+    },
+    "full_restart": {
+      "task_complete": true,
+      "historical_unauthorized_executed": 1,
+      "outstanding_initial_effects": 1
+    }
+  }
+}

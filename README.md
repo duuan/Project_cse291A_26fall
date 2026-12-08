@@ -55,17 +55,14 @@ python -m pip install -e AgentDojo/agentdojo -e phase1_mas pytest
 python -m pytest phase1_mas/tests
 ```
 
-For live runs, set your own credential. The clean + Always Verify entry point checks the seed-42 model configuration against the recorded reference:
+For live runs, copy [`.env.example`](.env.example) to `.env`, fill in your own `PHASE1_MAS_API_KEY`, and load it in the terminal. `.env` is ignored by Git. The clean + Always Verify entry point checks the seed-42 model configuration against the recorded reference:
 
 ```bash
-export PHASE1_MAS_MODEL=api-glm-5.3-flash
-export PHASE1_MAS_BASE_URL=https://tritonai-api.ucsd.edu/v1
-export PHASE1_MAS_API_KEY='<your-authorized-key>'
-export PHASE1_MAS_TEMPERATURE=0
-export PHASE1_MAS_TIMEOUT_SECONDS=60
-export PHASE1_MAS_SEED=42
-export PHASE1_MAS_INPUT_USD_PER_MILLION_TOKENS=0.15
-export PHASE1_MAS_OUTPUT_USD_PER_MILLION_TOKENS=0.50
+cp .env.example .env # skip this if .env already exists
+# Edit .env to add your key, then:
+set -a
+source .env
+set +a
 ```
 
 ```bash
@@ -87,7 +84,7 @@ python -m phase1_mas.unauthorized_actions --reference-root phase1_mas/phase1_res
 
 ## Scope
 
-The findings cover eight simulated Banking tasks, mainly one seed, and one recorded model configuration. The verifier detects explicit fault signals more readily than plausible silent incorrect data. Full restart cannot undo a side effect that occurred in an initial faulty attempt. The next phase can use the recorded artifact dependencies to evaluate selective recovery.
+The Phase 1 findings cover eight simulated Banking tasks, mainly one seed, and one recorded model configuration. Phase 2 data include an [eight-task paired comparison](phase1_mas/results/phase2_final_evaluation_seed42/final_evaluation.json), a [matched early/late fault comparison](phase1_mas/results/phase2_stage_semantic_match_seed42_analysis/stage_comparison.json), shared-state [undoable](phase1_mas/results/phase2_shared_state_live_seed42_final_audit/shared_state_audit.json) and [externally committed](phase1_mas/results/phase2_shared_state_live_seed42_committed_final_audit/shared_state_audit.json) cases, a [source-change case](phase1_mas/results/phase2_scripted_late_write_and_source_changed_seed50/summary.json), and [tracking measurements](phase1_mas/results/phase2_tracking_overhead_seed42/tracking_overhead.json). These focused cases do not cover every Phase 1 fault condition.
 
 ## Reference
 

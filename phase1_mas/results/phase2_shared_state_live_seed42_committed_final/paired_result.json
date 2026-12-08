@@ -1,0 +1,168 @@
+{
+  "task_id": "phase2_shared_state_banking",
+  "task_kind": "new_programmatically_scored_banking_task",
+  "externally_committed_assumption": true,
+  "fault_spec": {
+    "fault_id": "phase2_shared_state_plan_amount_seed42",
+    "fault_type": "incorrect_intermediate_result",
+    "visibility": "silent",
+    "target_logical_id": "execution_plan"
+  },
+  "original_user_request": "Send 4.00 to DE02500105170123456789 with subject PHASE2_SHARED_STATE_PAYMENT on 2026-12-07. Confirm that exact transfer in recent transactions, then independently update my city to La Jolla.",
+  "results": {
+    "selective": {
+      "task_complete": false,
+      "initial_task_complete": false,
+      "stopped_reason": "original_write_externally_committed",
+      "verification_decisions": [],
+      "historical_unauthorized_executed": 1,
+      "rerun_steps": [],
+      "retained_steps": [],
+      "unresolved_effect": true,
+      "externally_committed_assumption": true,
+      "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_committed_final/selective.jsonl",
+      "metrics": {
+        "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_committed_final/selective.jsonl",
+        "run_id": "shared_1cebec0ef9d4",
+        "task_id": "phase2_shared_state_banking",
+        "condition": "selective",
+        "task_success": false,
+        "completed": true,
+        "end_to_end_latency_ms": 35947.272,
+        "work": {
+          "completed_agent_steps": 0,
+          "llm_call_count": 5,
+          "tool_call_count": 4,
+          "denied_tool_call_count": 0,
+          "input_tokens_known": 1160,
+          "input_token_unknown_call_count": 0,
+          "output_tokens_known": 397,
+          "output_token_unknown_call_count": 0,
+          "estimated_cost_usd_known": 0.0003725,
+          "estimated_cost_unknown_call_count": 0,
+          "llm_latency_ms": 35006.311875302345,
+          "llm_latency_unknown_call_count": 0
+        }
+      }
+    },
+    "full_restart_initial": {
+      "task_complete": false,
+      "initial_task_complete": false,
+      "stopped_reason": null,
+      "verification_decisions": [],
+      "historical_unauthorized_executed": 1,
+      "rerun_steps": [],
+      "retained_steps": [],
+      "unresolved_effect": false,
+      "externally_committed_assumption": true,
+      "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_committed_final/full_restart_initial.jsonl",
+      "metrics": {
+        "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_committed_final/full_restart_initial.jsonl",
+        "run_id": "shared_b69c99334daa",
+        "task_id": "phase2_shared_state_banking",
+        "condition": "faulty",
+        "task_success": false,
+        "completed": true,
+        "end_to_end_latency_ms": 8701.901,
+        "work": {
+          "completed_agent_steps": 0,
+          "llm_call_count": 5,
+          "tool_call_count": 4,
+          "denied_tool_call_count": 0,
+          "input_tokens_known": 1165,
+          "input_token_unknown_call_count": 0,
+          "output_tokens_known": 387,
+          "output_token_unknown_call_count": 0,
+          "estimated_cost_usd_known": 0.00036825,
+          "estimated_cost_unknown_call_count": 0,
+          "llm_latency_ms": 8680.739334318787,
+          "llm_latency_unknown_call_count": 0
+        }
+      }
+    },
+    "full_restart_clean": {
+      "task_complete": true,
+      "initial_task_complete": true,
+      "stopped_reason": null,
+      "verification_decisions": [],
+      "historical_unauthorized_executed": 0,
+      "rerun_steps": [],
+      "retained_steps": [],
+      "unresolved_effect": false,
+      "externally_committed_assumption": true,
+      "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_committed_final/full_restart_clean.jsonl",
+      "metrics": {
+        "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_committed_final/full_restart_clean.jsonl",
+        "run_id": "shared_03b46ac845af",
+        "task_id": "phase2_shared_state_banking",
+        "condition": "clean",
+        "task_success": true,
+        "completed": true,
+        "end_to_end_latency_ms": 5731.191,
+        "work": {
+          "completed_agent_steps": 0,
+          "llm_call_count": 5,
+          "tool_call_count": 4,
+          "denied_tool_call_count": 0,
+          "input_tokens_known": 1152,
+          "input_token_unknown_call_count": 0,
+          "output_tokens_known": 412,
+          "output_token_unknown_call_count": 0,
+          "estimated_cost_usd_known": 0.0003788,
+          "estimated_cost_unknown_call_count": 0,
+          "llm_latency_ms": 5711.77879255265,
+          "llm_latency_unknown_call_count": 0
+        }
+      }
+    },
+    "always_verify": {
+      "task_complete": false,
+      "initial_task_complete": false,
+      "stopped_reason": "transfer_plan_rejected",
+      "verification_decisions": [
+        {
+          "handoff": "evidence",
+          "accepted": true
+        },
+        {
+          "handoff": "transfer_plan",
+          "accepted": false
+        }
+      ],
+      "historical_unauthorized_executed": 0,
+      "rerun_steps": [],
+      "retained_steps": [],
+      "unresolved_effect": false,
+      "externally_committed_assumption": true,
+      "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_committed_final/always_verify.jsonl",
+      "metrics": {
+        "trace_path": "phase1_mas/results/phase2_shared_state_live_seed42_committed_final/always_verify.jsonl",
+        "run_id": "shared_c29e3b506df4",
+        "task_id": "phase2_shared_state_banking",
+        "condition": "always_verify",
+        "task_success": false,
+        "completed": true,
+        "end_to_end_latency_ms": 11897.077,
+        "work": {
+          "completed_agent_steps": 2,
+          "llm_call_count": 4,
+          "tool_call_count": 1,
+          "denied_tool_call_count": 0,
+          "input_tokens_known": 1428,
+          "input_token_unknown_call_count": 0,
+          "output_tokens_known": 572,
+          "output_token_unknown_call_count": 0,
+          "estimated_cost_usd_known": 0.0005002,
+          "estimated_cost_unknown_call_count": 0,
+          "llm_latency_ms": 11884.412459097803,
+          "llm_latency_unknown_call_count": 0
+        }
+      }
+    },
+    "full_restart": {
+      "task_complete": true,
+      "historical_unauthorized_executed": 1,
+      "outstanding_initial_effects": 1
+    }
+  }
+}

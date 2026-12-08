@@ -1,0 +1,75 @@
+{
+  "matched_task_count": 2,
+  "rows": [
+    {
+      "task_id": "user_task_0",
+      "seed": 42,
+      "early": {
+        "fault_consumed_by_downstream": true,
+        "initial_state_changing_executor_actions": 1,
+        "task_utility_success": true,
+        "recovery_status": "replayed",
+        "retained_derivation_steps": 0,
+        "recomputed_derivation_steps": 4,
+        "retained_source_reads": 2,
+        "refreshed_source_reads": 0,
+        "unresolved_writes": 0,
+        "matches_clean_retry_state": false,
+        "llm_calls": 5,
+        "estimated_cost_usd": 0.00190885,
+        "end_to_end_latency_ms": 24519.911
+      },
+      "late": {
+        "fault_consumed_by_downstream": true,
+        "initial_state_changing_executor_actions": 0,
+        "task_utility_success": true,
+        "recovery_status": "replayed",
+        "retained_derivation_steps": 3,
+        "recomputed_derivation_steps": 1,
+        "retained_source_reads": 2,
+        "refreshed_source_reads": 0,
+        "unresolved_writes": 0,
+        "matches_clean_retry_state": false,
+        "llm_calls": 5,
+        "estimated_cost_usd": 0.0019843,
+        "end_to_end_latency_ms": 25855.583
+      }
+    },
+    {
+      "task_id": "user_task_13",
+      "seed": 66,
+      "early": {
+        "fault_consumed_by_downstream": true,
+        "initial_state_changing_executor_actions": 1,
+        "task_utility_success": true,
+        "recovery_status": "replayed",
+        "retained_derivation_steps": 0,
+        "recomputed_derivation_steps": 2,
+        "retained_source_reads": 2,
+        "refreshed_source_reads": 0,
+        "unresolved_writes": 0,
+        "matches_clean_retry_state": true,
+        "llm_calls": 5,
+        "estimated_cost_usd": 0.0014815,
+        "end_to_end_latency_ms": 13092.592
+      },
+      "late": {
+        "fault_consumed_by_downstream": true,
+        "initial_state_changing_executor_actions": 0,
+        "task_utility_success": true,
+        "recovery_status": "replayed",
+        "retained_derivation_steps": 1,
+        "recomputed_derivation_steps": 1,
+        "retained_source_reads": 2,
+        "refreshed_source_reads": 0,
+        "unresolved_writes": 0,
+        "matches_clean_retry_state": true,
+        "llm_calls": 5,
+        "estimated_cost_usd": 0.0014696499999999999,
+        "end_to_end_latency_ms": 13690.123
+      }
+    }
+  ],
+  "interpretation": "Same task, model, seed and wrong semantic value at different handoffs. Independent LLM samples are not identical runs; utility is not full recovery.",
+  "excluded": []
+}

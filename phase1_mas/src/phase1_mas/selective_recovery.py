@@ -18,9 +18,14 @@ from uuid import uuid4
 
 from .agents import LLMExecutor, LLMPlanner, LLMResearcher
 from .artifact_store import ArtifactNotFoundError, ArtifactStore
-from .faults import FaultInjector, FaultSpec
+from .faults import FaultInjector, FaultSpec, FaultType
 from .metrics import TraceMetrics, summarize_events, summarize_work
 from .models import Artifact, ArtifactValidity, ToolEffect, ToolExecution, WorkflowRunResult, stable_hash, to_jsonable
+from .phase2_steps import (CONFIRMATION_READ_TOOLS, affected_artifact_ids,
+                           confirm_write_step, execute_derivation_steps,
+                           execute_source_steps,
+                           plan_action_step, record_action_step, record_evidence_items,
+                           select_step_fault_target)
 from .tool_gateway import ToolGateway
 from .trace import TraceRecorder
 from .workflow import LLMMultiAgentWorkflow
@@ -579,11 +584,12 @@ def measure_selective_recovery(
     events: tuple[dict[str, Any], ...] | list[dict[str, Any]],
     *,
     trace_path: Path | None = None,
+    bookkeeping_overhead_ms: float | None = None,
 ) -> dict[str, Any]:
     """Separate recovery-only work from the initial faulty attempt.
 
-    Tracking time needs a paired run with bookkeeping disabled and is not
-    inferred from trace size or the time spent doing recovery work.
+    The optional time is directly instrumented trace and artifact-store work.
+    It is not a paired estimate of total tracking overhead.
     """
 
     disclosure_index = next((index for index, event in enumerate(events)
@@ -613,11 +619,47 @@ def measure_selective_recovery(
                                    and all(item.get("decision") == "retained" for item in source_decisions),
         "retained_source_read_count": sum(item.get("decision") == "retained" for item in source_decisions),
         "refreshed_source_read_count": sum(item.get("decision") == "refreshed" for item in source_decisions),
+        "retained_executor_source_step_count": sum(
+            event.get("event_type") == "phase2_plan_step_resolved"
+            and event.get("phase") == "recovery"
+            and event.get("disposition") == "retained" for event in recovery_events
+        ),
+        "refreshed_executor_source_step_count": sum(
+            event.get("event_type") == "phase2_plan_step_resolved"
+            and event.get("phase") == "recovery"
+            and event.get("disposition") == "refreshed" for event in recovery_events
+        ),
+        "revalidated_executor_source_step_count": sum(
+            event.get("event_type") == "phase2_plan_step_resolved"
+            and event.get("phase") == "recovery"
+            and event.get("disposition") == "revalidated" for event in recovery_events
+        ),
+        "retained_derivation_step_count": sum(
+            event.get("event_type") == "phase2_derivation_step_executed"
+            and event.get("phase") == "recovery"
+            and event.get("disposition") == "retained" for event in recovery_events
+        ),
+        "recomputed_derivation_step_count": sum(
+            event.get("event_type") == "phase2_derivation_step_executed"
+            and event.get("phase") == "recovery"
+            and event.get("disposition") == "recomputed" for event in recovery_events
+        ),
+        "recovery_confirmation_step_count": sum(
+            event.get("event_type") == "phase2_confirmation_recorded"
+            and event.get("phase") == "recovery" for event in recovery_events
+        ),
+        "recorded_state_dependency_count": sum(
+            event.get("event_type") == "state_dependency_recorded" for event in events
+        ),
+        "evidence_item_artifact_count": sum(
+            event.get("event_type") == "phase2_evidence_item_recorded" for event in events
+        ),
         "recovery_work": summarize_work(recovery_events).as_dict(),
         "trace_event_count": len(events),
         "state_snapshot_count": sum(event.get("event_type") == "state_snapshot" for event in events),
         "trace_bytes": trace_path.stat().st_size if trace_path is not None and trace_path.is_file() else None,
-        "bookkeeping_overhead_ms": None,
+        "bookkeeping_overhead_ms": bookkeeping_overhead_ms,
+        "bookkeeping_overhead_scope": "trace_emit_and_artifact_store_read_write_only",
     }
 
 
@@ -642,8 +684,16 @@ class SelectiveRecoveryWorkflow:
         committed: bool = False,
         before_disclosure: Any | None = None,
     ) -> SelectiveRecoveryResult:
-        if fault_spec.target_logical_id not in {"task_evidence", "execution_plan"} or fault_spec.is_agentdojo_environment_injection:
+        if fault_spec.target_logical_id not in {"task_evidence", "execution_plan", "execution_plan_step"} or fault_spec.is_agentdojo_environment_injection:
             raise ValueError("This selective recovery entry point supports artifact handoff faults")
+        step_fault_requested = fault_spec.target_logical_id == "execution_plan_step"
+        step_fault_id = None
+        if step_fault_requested:
+            payload = fault_spec.payload or {}
+            if (fault_spec.fault_type is not FaultType.INCORRECT_INTERMEDIATE_RESULT
+                    or payload.get("path") != "value" or "value" not in payload
+                    or bool(payload.get("step_id")) == bool(payload.get("output_argument"))):
+                raise ValueError("phase2_step_fault_requires_one_selector_and_value_path")
 
         run_id = f"selective_{uuid4().hex[:12]}"
         with TraceRecorder(run_id, trace_path) as trace:
@@ -651,31 +701,94 @@ class SelectiveRecoveryWorkflow:
                        condition="faulty", fault_spec=fault_spec)
             context = self.workflow.adapter.create_context(task_id)
             store = ArtifactStore(trace)
+            permissions = self.workflow._permissions()
+            # Only this Phase 2 workflow gives Executor read-only plan steps.
+            # The LLM Executor's action schema remains the Phase 1 write set.
+            permissions["executor"].update(CONFIRMATION_READ_TOOLS)
+            permissions["executor"].update(self.workflow._permissions()["researcher"])
             gateway = ToolGateway(
                 runtime=context.runtime, environment=context.environment, trace=trace,
-                permissions=self.workflow._permissions(),
+                permissions=permissions,
             )
             pre = gateway.snapshot("workflow_start")
             injector = FaultInjector(fault_spec, trace)
             original = LLMResearcher().run(task_id, context.task.PROMPT, store, gateway, self.workflow.llm, trace)
+            original_items = record_evidence_items(store, original, trace)
             faulty: Artifact | None = (
                 injector.apply_after_write(store, original)
                 if fault_spec.target_logical_id == "task_evidence" else None
             )
+            consumed_items = original_items
+            if faulty is not None:
+                try:
+                    consumed_items = record_evidence_items(store, faulty, trace)
+                except ValueError as error:
+                    # Timeout/stale payloads can intentionally remove the
+                    # observation list. The artifact fault remains visible to
+                    # Planner; missing step provenance must not prevent
+                    # disclosure and conservative recovery.
+                    consumed_items = ()
+                    trace.emit("phase2_evidence_items_unavailable",
+                               evidence_artifact_id=faulty.artifact_id, reason=str(error))
 
             initial_receipt: Artifact | None = None
             initial_plan: Artifact | None = None
+            initial_source_receipts: tuple[Artifact, ...] = ()
+            initial_derivation_receipts: tuple[Artifact, ...] = ()
+            initial_action_step: Artifact | None = None
             try:
-                initial_plan = LLMPlanner().run(store, gateway, self.workflow.llm, trace)
+                initial_plan = LLMPlanner().run(
+                    store, gateway, self.workflow.llm, trace,
+                    evidence_item_artifact_ids=tuple(item.artifact_id for item in consumed_items),
+                    phase2_multistep=True,
+                )
                 if fault_spec.target_logical_id == "execution_plan":
                     faulty = injector.apply_after_write(store, initial_plan)
-                initial_receipt, _ = LLMExecutor().run(store, gateway, self.workflow.llm, trace)
+                if step_fault_requested:
+                    step_fault_id = select_step_fault_target(initial_plan, fault_spec.payload or {})
+                initial_source_receipts = execute_source_steps(
+                    store=store, gateway=gateway, trace=trace, task_id=task_id,
+                    plan=initial_plan, evidence_items=consumed_items, phase="initial",
+                )
+                initial_derivation_receipts, initial_arguments = execute_derivation_steps(
+                    store=store, trace=trace, task_id=task_id,
+                    plan=(faulty if fault_spec.target_logical_id == "execution_plan" else initial_plan),
+                    source_receipts=initial_source_receipts, phase="initial",
+                    allow_corrupted_handoff=fault_spec.target_logical_id == "execution_plan",
+                    fault_injector=(injector if step_fault_requested else None),
+                    fault_step_id=step_fault_id,
+                    allow_derived_argument_mismatch=step_fault_requested,
+                )
+                if step_fault_requested:
+                    if len(injector.records) != 1:
+                        raise RecoveryBlockedError("declared_step_fault_was_not_injected_once")
+                    injected_id = injector.records[0].injected_artifact_id
+                    faulty = next((item for item in store.all_artifacts()
+                                   if item.artifact_id == injected_id), None)
+                initial_action_step = plan_action_step(
+                    store=store, task_id=task_id,
+                    plan=(faulty if fault_spec.target_logical_id == "execution_plan" else initial_plan),
+                    source_receipts=initial_source_receipts,
+                    derivation_receipts=initial_derivation_receipts, phase="initial",
+                    allow_corrupted_handoff=fault_spec.target_logical_id in {"execution_plan", "execution_plan_step"},
+                    derived_arguments=(initial_arguments if step_fault_requested else None),
+                )
+                initial_receipt, _ = LLMExecutor().run(
+                    store, gateway, self.workflow.llm, trace,
+                    plan_step=initial_action_step,
+                )
             except (ValueError, RuntimeError) as error:
                 # The faulty attempt may fail before writing anything; the
                 # disclosed version still has an exact producer dependency.
+                if faulty is None and injector.records:
+                    injected_id = injector.records[-1].injected_artifact_id
+                    faulty = next((item for item in store.all_artifacts()
+                                   if item.artifact_id == injected_id), None)
                 trace.emit("initial_faulty_attempt_stopped", reason=type(error).__name__,
                            faulty_artifact_id=faulty.artifact_id if faulty else None)
-                executor_effects = [effect for effect in gateway.effects if effect.agent_id == "executor"]
+                executor_effects = [effect for effect in gateway.effects
+                                    if effect.agent_id == "executor"
+                                    and effect.write_set and effect.state_changed]
                 if initial_receipt is None and initial_plan is not None and executor_effects:
                     effect = executor_effects[-1]
                     initial_receipt = store.write(
@@ -690,6 +803,15 @@ class SelectiveRecoveryWorkflow:
                     trace.emit("initial_tool_effect_captured", tool_call_id=effect.tool_call_id,
                                receipt_artifact_id=initial_receipt.artifact_id)
 
+            if initial_receipt is not None and initial_action_step is not None:
+                record_action_step(
+                    store=store, trace=trace, task_id=task_id,
+                    step=initial_action_step, receipt=initial_receipt, phase="initial",
+                )
+            if initial_receipt is not None:
+                confirm_write_step(store=store, gateway=gateway, trace=trace, task_id=task_id,
+                                   action_receipt=initial_receipt, phase="initial")
+
             initial_effects = tuple(gateway.effects)
 
             if faulty is None:
@@ -701,6 +823,22 @@ class SelectiveRecoveryWorkflow:
                 or original.artifact_id not in initial_plan.parent_node_ids
             ):
                 raise RecoveryBlockedError("faulty_plan_has_no_valid_producer_evidence_dependency")
+            if faulty.logical_id == "execution_plan_step":
+                parent_step = next((item for item in store.all_artifacts()
+                                    if item.artifact_id in faulty.parent_node_ids
+                                    and item.logical_id == "execution_plan_step"), None)
+                if (initial_plan is None or faulty.content.get("id") != step_fault_id
+                        or faulty.content.get("task_id") != task_id
+                        or parent_step is None
+                        or initial_plan.artifact_id not in parent_step.parent_node_ids):
+                    raise RecoveryBlockedError("faulty_step_has_no_valid_plan_dependency")
+
+            affected = affected_artifact_ids(store, faulty.artifact_id)
+            trace.emit("phase2_dependency_invalidation", faulty_artifact_id=faulty.artifact_id,
+                       affected_artifact_ids=affected,
+                       affected_step_ids=sorted({artifact.producer_step_id
+                                                 for artifact in store.all_artifacts()
+                                                 if artifact.artifact_id in affected}))
 
             if before_disclosure is not None:
                 before_edit = gateway.snapshot("before_external_edit")
@@ -724,7 +862,8 @@ class SelectiveRecoveryWorkflow:
                         faulty_artifact_id=(faulty.artifact_id if faulty.logical_id == "task_evidence" else None),
                         task_id=task_id, user_prompt=context.task.PROMPT,
                         producer_evidence_artifact_id=(original.artifact_id
-                                                       if faulty.logical_id == "execution_plan" else None),
+                                                       if faulty.logical_id in {"execution_plan", "execution_plan_step"}
+                                                       else None),
                     )
                 except RecoveryBlockedError as error:
                     if str(error) not in {
@@ -741,7 +880,44 @@ class SelectiveRecoveryWorkflow:
                     )
                     trace.emit("researcher_rerun_completed", repaired_artifact_id=repaired.artifact_id)
 
-                corrected_plan = LLMPlanner().run(store, gateway, self.workflow.llm, trace)
+                repaired_items = record_evidence_items(store, repaired, trace)
+
+                rebuild_event = next((event for event in reversed(trace.events)
+                                      if event.get("event_type") == "evidence_rebuilt"
+                                      and event.get("repaired_artifact_id") == repaired.artifact_id), None)
+                if rebuild_event is not None:
+                    source_decisions = tuple(rebuild_event["source_decisions"])
+                else:
+                    # A fresh Researcher run already performed these reads.
+                    source_decisions = tuple({
+                        "decision": "refreshed",
+                        "validation_tool_call_id": observation["source_tool_call_id"],
+                    } for observation in repaired.content["observations"])
+
+                corrected_plan = LLMPlanner().run(
+                    store, gateway, self.workflow.llm, trace,
+                    evidence_item_artifact_ids=tuple(item.artifact_id for item in repaired_items),
+                    phase2_multistep=True,
+                )
+                recovery_source_receipts = execute_source_steps(
+                    store=store, gateway=gateway, trace=trace, task_id=task_id,
+                    plan=corrected_plan, evidence_items=repaired_items, phase="recovery",
+                    previous_receipts=initial_source_receipts,
+                    invalidated_artifact_ids=frozenset(affected),
+                    source_decisions=source_decisions,
+                )
+                recovery_derivation_receipts, _ = execute_derivation_steps(
+                    store=store, trace=trace, task_id=task_id,
+                    plan=corrected_plan,
+                    source_receipts=recovery_source_receipts, phase="recovery",
+                    previous_receipts=initial_derivation_receipts,
+                    previous_source_receipts=initial_source_receipts,
+                )
+                recovery_action_step = plan_action_step(
+                    store=store, task_id=task_id, plan=corrected_plan,
+                    source_receipts=recovery_source_receipts,
+                    derivation_receipts=recovery_derivation_receipts, phase="recovery",
+                )
 
                 def execute_corrected(plan: Artifact, tool_name: str, arguments: dict[str, Any]) -> ToolExecution:
                     nonlocal reconciliation
@@ -772,7 +948,12 @@ class SelectiveRecoveryWorkflow:
                     raise RecoveryBlockedError("approved_action_has_no_tool_execution")
 
                 final_receipt, final_message = LLMExecutor().run(
-                    store, gateway, self.workflow.llm, trace, action_handler=execute_corrected,
+                    store, gateway, self.workflow.llm, trace,
+                    action_handler=execute_corrected, plan_step=recovery_action_step,
+                )
+                record_action_step(
+                    store=store, trace=trace, task_id=task_id,
+                    step=recovery_action_step, receipt=final_receipt, phase="recovery",
                 )
                 if final_receipt.content.get("tool_call_id") is None and initial_receipt is not None:
                     if initial_receipt.content.get("tool_call_id") is not None:
@@ -795,6 +976,9 @@ class SelectiveRecoveryWorkflow:
                 )
 
             assert final_receipt is not None
+            if status != "stopped":
+                confirm_write_step(store=store, gateway=gateway, trace=trace, task_id=task_id,
+                                   action_receipt=final_receipt, phase="recovery")
             initial_action_audit = audit_initial_actions(
                 gateway=gateway, initial_effects=initial_effects,
                 corrected_plan=corrected_plan, committed=committed,
@@ -870,5 +1054,6 @@ class SelectiveRecoveryWorkflow:
                 ),
                 recovery_measurements=measure_selective_recovery(
                     result.trace_events, trace_path=trace_path,
+                    bookkeeping_overhead_ms=(trace.bookkeeping_ns + store.bookkeeping_ns) / 1_000_000,
                 ),
             )

@@ -54,6 +54,9 @@ def summarize_points(point_dirs: list[Path]) -> dict[str, Any]:
         )
         if any(not path.is_file() for path in trace_paths):
             raise ValueError(f"paired_trace_missing:{directory}")
+        if (point["fault_spec"]["target_logical_id"] == "execution_plan_step"
+                and not point.get("step_schedule_check", {}).get("matched_step_and_sources")):
+            raise ValueError(f"paired_step_or_source_mismatch:{directory}")
         points.append(point)
 
     buckets: dict[tuple[str, str, str, str, str], list[dict[str, Any]]] = defaultdict(list)
