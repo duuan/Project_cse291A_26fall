@@ -52,6 +52,11 @@ def prepare_subgraph_recovery(
         f"Recovery draft using {repaired_evidence.artifact_id}; "
         "current step results and action arguments are pending validation."
     )
+    # Model-written step annotations can repeat the same corrupted values as
+    # the old rationale. They must not reach the patcher or Executor as facts.
+    for step in content["steps"]:
+        for key in ("note", "notes", "rationale"):
+            step.pop(key, None)
     facts = record_evidence_facts(store, repaired_evidence)
     content["evidence_fact_ids"] = [fact.artifact_id for fact in facts]
     facts_by_id = {fact.artifact_id: fact for fact in facts}
@@ -264,8 +269,8 @@ def _validate_recovered_action(gateway: ToolGateway, tool: str | None, arguments
             raise ValueError("subgraph_recovery_tool_arguments_invalid") from error
 
 
-def _recovered_rationale(content: dict[str, Any], receipts: tuple[Artifact, ...]) -> str:
-    """Build the current explanation from resolved values, never old prose."""
+def _refresh_recovered_explanations(content: dict[str, Any], receipts: tuple[Artifact, ...]) -> None:
+    """Rebuild step notes and rationale from resolved values, never old prose."""
     definitions = {step["id"]: step for step in content["steps"] if step["step_kind"] == "derive"}
     values = {receipt.content["step_id"]: receipt.content["value"] for receipt in receipts}
     results = []
@@ -280,7 +285,8 @@ def _recovered_rationale(content: dict[str, Any], receipts: tuple[Artifact, ...]
             result["inputs"] = [{"step_id": row["ref"], "value": values[row["ref"]]}
                                 for row in definition["inputs"]]
         results.append(result)
-    return (
+        definition["note"] = "Current validated step result: " + canonical_json(result)
+    content["rationale"] = (
         f"Recovered plan based on {content['evidence_artifact_id']}. "
         "Current validated step results (retained or recomputed): " + canonical_json(results)
         + ". Final action: " + canonical_json({"tool_name": content["tool_name"],
@@ -307,7 +313,7 @@ def finalize_subgraph_plan(
          "plan_step_artifact_id": r.content["plan_step_artifact_id"]}
         for r in receipts
     ]
-    content["rationale"] = _recovered_rationale(content, receipts)
+    _refresh_recovered_explanations(content, receipts)
     plan = store.write(
         "execution_plan", content, producer_step_id="planner.finalize_repaired_subgraph",
         parent_node_ids=(*draft.parent_node_ids, draft.artifact_id, *[r.artifact_id for r in receipts]),
