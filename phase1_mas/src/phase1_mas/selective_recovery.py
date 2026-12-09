@@ -1086,7 +1086,7 @@ class SelectiveRecoveryWorkflow:
                 )
                 if use_subgraph_schedule:
                     corrected_plan = finalize_subgraph_plan(
-                        store=store, draft=corrected_plan, schedule=recovery_schedule,
+                        store=store, gateway=gateway, draft=corrected_plan, schedule=recovery_schedule,
                         receipts=recovery_derivation_receipts, arguments=recovered_arguments,
                     )
                 recovery_action_step = plan_action_step(

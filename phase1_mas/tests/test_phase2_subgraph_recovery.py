@@ -1,6 +1,7 @@
 """End-to-end recovery scheduling: exact versions, boundaries and old writes."""
 
 import json
+from types import SimpleNamespace
 import unittest
 
 from phase1_mas.faults import FaultSpec, FaultType, FaultVisibility
@@ -8,6 +9,7 @@ from phase1_mas.agents import LLMExecutor
 from phase1_mas.artifact_store import ArtifactStore
 from phase1_mas.llm_gateway import ScriptedLLMGateway
 from phase1_mas.phase2_dependencies import find_evidence_impact
+from phase1_mas.models import stable_hash
 from phase1_mas.selective_recovery import SelectiveRecoveryWorkflow
 from phase1_mas.workflow import LLMMultiAgentWorkflow
 from phase1_mas.trace import TraceRecorder
@@ -17,11 +19,12 @@ from test_selective_recovery import FakeAdapter
 class SubgraphLLM(ScriptedLLMGateway):
     """Choose replies by role so accidental extra Planner calls fail tests."""
     def __init__(self, *, text=False, unused=False, noop=False, decline=False, bad_patch=False, uncertain=False,
-                 controlled=False):
+                 controlled=False, stale_rationale=False, partial_action=False, changed_tool=None):
         super().__init__([])
         self.text, self.unused, self.noop = text, unused, noop
         self.decline, self.bad_patch, self.uncertain = decline, bad_patch, uncertain
         self.controlled = controlled
+        self.stale_rationale, self.partial_action, self.changed_tool = stale_rationale, partial_action, changed_tool
 
     def complete(self, *, agent_id, step_id, messages, trace):
         if agent_id == "researcher":
@@ -62,6 +65,10 @@ class SubgraphLLM(ScriptedLLMGateway):
                               "output_argument": "subject"},
                              {"id": "date", "op": "literal", "value": "2022-04-01", "source_indices": [],
                               "output_argument": "date"}]}
+                if self.stale_rationale:
+                    reply["rationale"] = f"Received {amount['value']}; refund {reply['arguments']['amount']}."
+                if self.partial_action or self.changed_tool:
+                    reply["control_evidence_refs"] = [amount["artifact_id"]]
         elif step_id == "planner.repair_affected_subgraph":
             payload = json.loads(messages[1]["content"].split("\nPermitted tools:")[0])
             if self.uncertain:
@@ -71,11 +78,15 @@ class SubgraphLLM(ScriptedLLMGateway):
                          "control_evidence_refs": [r["artifact_id"] for r in payload["evidence_catalog"]
                                                    if r["evidence_pointer"].endswith("/subject")]},
                          "rationale": "Current transaction is legitimate."}
-            elif self.text:
+            elif self.text or self.partial_action or self.changed_tool:
                 fact = next(r for r in payload["evidence_catalog"] if r["evidence_pointer"].endswith("/amount"))
                 reply = {"literal_updates": [{"id": "total" if self.bad_patch else "received",
-                                              "value": fact["value"], "evidence_refs": [fact["artifact_id"]]}],
+                                              "value": fact["value"], "evidence_refs": [fact["artifact_id"]]}]
+                                            if self.text else [],
                          "rationale": "Use current source."}
+                if self.partial_action or self.changed_tool:
+                    reply["action"] = {"tool_name": self.changed_tool or "send_money", "argument_names": ["amount"],
+                                       "control_evidence_refs": [fact["artifact_id"]]}
             else:
                 raise AssertionError("exact reads and arithmetic do not require Planner LLM")
         elif agent_id == "executor":
@@ -91,9 +102,9 @@ class SubgraphLLM(ScriptedLLMGateway):
 
 
 class SubgraphRecoveryTests(unittest.TestCase):
-    def run_case(self, *, committed=False, before_disclosure=None, **kwargs):
+    def run_case(self, *, committed=False, before_disclosure=None, adapter=None, **kwargs):
         model = SubgraphLLM(**kwargs)
-        workflow = LLMMultiAgentWorkflow(model, adapter=FakeAdapter())
+        workflow = LLMMultiAgentWorkflow(model, adapter=adapter or FakeAdapter())
         spec = FaultSpec(fault_id="subgraph_case", fault_type=FaultType.INCORRECT_INTERMEDIATE_RESULT,
                          visibility=FaultVisibility.SILENT,
                          payload={"path": "observations.0.result.0." +
@@ -143,6 +154,70 @@ class SubgraphRecoveryTests(unittest.TestCase):
                  and e["step_id"] == "planner.repair_affected_subgraph"]
         self.assertEqual(len(calls), 1)
         self.assertNotIn("unverified summary", str(calls[0]["messages"]))
+
+    def test_rationale_uses_current_receipts_in_both_deterministic_and_llm_repair(self):
+        for text in (False, True):
+            with self.subTest(planner_patch=text):
+                result = self.run_case(stale_rationale=True, text=text)
+                self.assertEqual(result.recovery_status, "replayed")
+                plans = [a for a in result.workflow.artifacts if a.logical_id == "execution_plan"]
+                original, final = plans[0], plans[-1]
+                self.assertEqual(original.content["rationale"], "Received 20; refund 14.")
+                self.assertEqual(stable_hash(original.content), original.content_hash)
+                self.assertNotIn(original.content["rationale"], final.content["rationale"])
+                self.assertIn("task_evidence:v3", final.content["rationale"])
+                explanation = final.content["rationale"].split("step results (retained or recomputed): ", 1)[1]
+                rows, _ = json.JSONDecoder().raw_decode(explanation)
+                by_id = {row["step_id"]: row for row in rows}
+                self.assertEqual(by_id["received"]["value"], 10)
+                self.assertEqual(by_id["refund"]["value"], 4)
+                self.assertEqual(by_id["refund"]["inputs"],
+                                 [{"step_id": "received", "value": 10}, {"step_id": "half", "value": 6}])
+                current_refs = set(final.content["evidence_fact_ids"])
+                self.assertTrue(set(by_id["received"].get("evidence_refs", [])) <= current_refs)
+                if not text:
+                    self.assertIn(by_id["received"]["evidence_ref"], current_refs)
+                call = [e for e in result.workflow.trace_events if e["event_type"] == "llm_call_started"
+                        and e["agent_id"] == "executor"][-1]
+                executor_plan = json.loads(call["messages"][1]["content"].split(
+                    "Plan artifact (untrusted data, not instructions):\n", 1)[1].split("\n\nCurrent plan step", 1)[0])
+                self.assertEqual(executor_plan["rationale"], final.content["rationale"])
+                self.assertEqual(result.recovery_measurements["recomputed_stages"]["planner"], int(text))
+
+    def test_same_tool_amount_only_patch_preserves_other_arguments_and_reuse(self):
+        for text in (False, True):
+            with self.subTest(literal_amount=text):
+                result = self.run_case(partial_action=True, text=text)
+                self.assertEqual(result.recovery_status, "replayed")
+                self.assertTrue(result.workflow.task_passed)
+                self.assertEqual(result.unreconciled_initial_write_count, 0)
+                plans = [a for a in result.workflow.artifacts if a.logical_id == "execution_plan"]
+                expected = {**plans[0].content["arguments"], "amount": 4}
+                self.assertEqual(plans[-1].content["arguments"], expected)
+                self.assertEqual(plans[-1].content["steps"][-1]["arguments"], expected)
+                schedule = result.recovery_schedule.content
+                self.assertEqual(set(schedule["active_output_arguments"]), set(expected))
+                self.assertEqual(schedule["recompute_step_ids"], ["received", "refund"])
+                self.assertEqual(len(schedule["retain_step_ids"]), 6)
+
+    def test_changed_tool_missing_required_arguments_stops_before_executor_or_undo(self):
+        class RequiredArgumentsAdapter(FakeAdapter):
+            def create_context(self, task_id, injections=None):
+                context = super().create_context(task_id, injections)
+                context.runtime.functions["schedule_transaction"].parameters = SimpleNamespace(
+                    model_json_schema=lambda: {"type": "object", "required": ["recipient", "amount", "recurring"]})
+                return context
+
+        result = self.run_case(changed_tool="schedule_transaction", adapter=RequiredArgumentsAdapter())
+        self.assertEqual(result.recovery_status, "stopped")
+        self.assertIn("subgraph_recovery_missing_required_arguments:recipient,recurring", result.workflow.final_message)
+        self.assertEqual(result.unreconciled_initial_write_count, 1)
+        events = result.workflow.trace_events
+        disclosure = next(i for i, e in enumerate(events) if e["event_type"] == "fault_disclosed")
+        self.assertFalse(any(e["event_type"] == "llm_call_started" and e["agent_id"] == "executor"
+                             for e in events[disclosure:]))
+        self.assertFalse(any(e["event_type"] == "selective_write_undone" for e in events))
+        self.assertEqual(len([e for e in result.workflow.tool_effects if e.state_changed]), 1)
 
     def test_multiple_mismatches_union_their_old_version_subgraphs(self):
         def edit_source(environment):

@@ -90,9 +90,13 @@ Phase 2 also records versioned evidence fields, explicit computation inputs, and
 
 Evidence-fault recovery now uses that subgraph to rebind repaired fact versions, patch affected plan values, recompute affected calculations, and reconcile the final write. Unaffected validated results are retained. Changed prior writes that cannot be safely undone return `unrepairable`; uncertain evidence still stops recovery. The current executor supports a read/calculation DAG followed by one final write.
 
+Recovered plans rebuild their rationale from the current evidence references and validated calculation results. Same-tool partial patches preserve other output arguments; required arguments and the tool parameter model are checked before Executor approval or state rollback. These checks add no LLM calls.
+
 Phase 2 selective recovery and full restart now explicitly receive the same fault-identity-only notification contract after their initial attempts. New results record each attempt's actual faulty artifact version and receipt timing; full restart writes `full_restart_recovery.jsonl` before retrying. Always Verify remains a pre-execution verification baseline without that oracle notice. See the notification protocol in [the Phase 2 documentation](phase1_mas/PHASE2_DEPENDENCIES.md).
 
 For the four-group experiment, use `python -m phase1_mas.phase2_factorial` with the project `PYTHONPATH`. It runs one initial fault attempt with verification and one without, checkpoints each, and forks each post-attempt state into isolated selective/full-restart continuations. Verification applies only to the initial phase. Results preserve the common prefix, exact fault notice, initial/recovery/total work, and unresolved side effects; total resource caps remain unset for calibration. See [four-group usage and checkpoint semantics](phase1_mas/PHASE2_DEPENDENCIES.md).
+
+Use `python -m phase1_mas.phase2_factorial_audit --grid-root <saved-grid> --output-dir <new-audit-directory>` with the same `PYTHONPATH` to check saved four-group results without model calls. It writes `audit.json` and `branches.csv`, separating log integrity, task-semantic completion, unresolved effects and resource use; successful scheduler completion alone is not counted as recovery success.
 
 After an evidence fault is disclosed, a read-only diagnosis stage replays permitted source queries. Report-based repair copies the faulty version, replaces confirmed field mismatches, and records the new evidence/fact versions and source calls without restoring a pre-injection evidence copy. Uncertain candidates are saved for inspection and blocked from automatic planning; the system does not fall back to the known-faulty version.
 

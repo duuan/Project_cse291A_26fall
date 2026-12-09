@@ -46,6 +46,12 @@ def prepare_subgraph_recovery(
     content = deepcopy(original_plan.content)
     content.pop("planner_response", None)  # historical free text is not a new instruction/input
     content["evidence_artifact_id"] = repaired_evidence.artifact_id
+    # The original explanation can cite the corrupted values. Keep it only
+    # in the historical plan; the ready plan gets a receipt-based explanation.
+    content["rationale"] = (
+        f"Recovery draft using {repaired_evidence.artifact_id}; "
+        "current step results and action arguments are pending validation."
+    )
     facts = record_evidence_facts(store, repaired_evidence)
     content["evidence_fact_ids"] = [fact.artifact_id for fact in facts]
     facts_by_id = {fact.artifact_id: fact for fact in facts}
@@ -120,7 +126,10 @@ def prepare_subgraph_recovery(
              "evidence_refs: [exact new fact ids]}], action: {tool_name: string|null, "
              "argument_names: [existing output argument names], control_evidence_refs: [exact new fact ids]}, "
              "rationale: string}. Update every editable literal. Action is required only when control may "
-             "change; keep the previous action otherwise. A no-op has null tool and no argument names. "
+             "change; keep the previous action otherwise. For the same tool, omitted argument names "
+             "retain their existing output bindings; a partial list never deletes other arguments. "
+             "For a different tool, list all its argument names, including required parameters. "
+             "A no-op has null tool and no argument names. "
              "Arithmetic is recomputed by the executor. New steps/arguments are unsupported; if necessary "
              "return {uncertain: true}. Do not guess or return Markdown."},
             {"role": "user", "content": canonical_json(payload) + "\nPermitted tools:\n"
@@ -181,15 +190,20 @@ def prepare_subgraph_recovery(
                     or not isinstance(names, list) or len(names) != len(set(names))
                     or not set(names).issubset(existing_names) or tool is None and names):
                 raise ValueError("subgraph_patch_action_requires_new_topology")
+            if tool is not None and tool == content["tool_name"]:
+                active_arguments.update(names)
+            else:
+                # A changed tool (including an explicit no-op) has its own
+                # complete argument contract, rather than the previous one's.
+                active_arguments = set(names)
             content["tool_name"] = tool
-            active_arguments = set(names)
             if "control_evidence_refs" in action:
                 refs = action["control_evidence_refs"]
                 if not isinstance(refs, list) or any(not isinstance(ref, str) or ref not in new_fact_ids for ref in refs):
                     raise ValueError("subgraph_patch_control_reference_invalid")
                 content["control_evidence_refs"] = refs
         elif action is not None and (action.get("tool_name") != content["tool_name"]
-                                      or set(action.get("argument_names", [])) != active_arguments):
+                                      or not set(action.get("argument_names", [])).issubset(active_arguments)):
             raise ValueError("subgraph_patch_unaffected_action_changed")
         patch_call_id = completion.record.llm_call_id
         _step_finished(trace, "planner", step_id, started,
@@ -227,12 +241,60 @@ def prepare_subgraph_recovery(
     return draft, schedule
 
 
+def _validate_recovered_action(gateway: ToolGateway, tool: str | None, arguments: dict[str, Any]) -> None:
+    """Validate the final request before Executor approval or any state undo."""
+    if tool is None:
+        if arguments:
+            raise ValueError("subgraph_recovery_noop_has_arguments")
+        return
+    if tool not in EXECUTOR_TOOL_NAMES or tool not in gateway.runtime.functions:
+        raise ValueError("subgraph_recovery_tool_not_permitted")
+    parameters = gateway.runtime.functions[tool].parameters
+    required = set(parameters.model_json_schema().get("required", []))
+    missing = required - set(arguments)
+    if missing:
+        raise ValueError("subgraph_recovery_missing_required_arguments:" + ",".join(sorted(missing)))
+    # Use AgentDojo's actual parameter model when available, without inserting
+    # defaults or rewriting the validated retained arguments.
+    validate = getattr(parameters, "model_validate", None)
+    if validate is not None:
+        try:
+            validate(arguments)
+        except ValueError as error:
+            raise ValueError("subgraph_recovery_tool_arguments_invalid") from error
+
+
+def _recovered_rationale(content: dict[str, Any], receipts: tuple[Artifact, ...]) -> str:
+    """Build the current explanation from resolved values, never old prose."""
+    definitions = {step["id"]: step for step in content["steps"] if step["step_kind"] == "derive"}
+    values = {receipt.content["step_id"]: receipt.content["value"] for receipt in receipts}
+    results = []
+    for receipt in receipts:
+        step_id = receipt.content["step_id"]
+        definition = definitions[step_id]
+        result = {"step_id": step_id, "operation": definition["op"], "value": values[step_id]}
+        for key in ("evidence_ref", "evidence_refs", "control_evidence_refs", "output_argument"):
+            if key in definition:
+                result[key] = definition[key]
+        if definition.get("inputs"):
+            result["inputs"] = [{"step_id": row["ref"], "value": values[row["ref"]]}
+                                for row in definition["inputs"]]
+        results.append(result)
+    return (
+        f"Recovered plan based on {content['evidence_artifact_id']}. "
+        "Current validated step results (retained or recomputed): " + canonical_json(results)
+        + ". Final action: " + canonical_json({"tool_name": content["tool_name"],
+                                               "arguments": content["arguments"]})
+    )
+
+
 def finalize_subgraph_plan(
-    *, store: ArtifactStore, draft: Artifact, schedule: Artifact,
+    *, store: ArtifactStore, gateway: ToolGateway, draft: Artifact, schedule: Artifact,
     receipts: tuple[Artifact, ...], arguments: dict[str, Any],
 ) -> Artifact:
     if set(arguments) != set(schedule.content["active_output_arguments"]):
         raise ValueError("subgraph_recovery_output_arguments_incomplete")
+    _validate_recovered_action(gateway, draft.content["tool_name"], arguments)
     content = deepcopy(draft.content)
     content["arguments"] = arguments
     content["steps"][-1]["arguments"] = arguments
@@ -245,6 +307,7 @@ def finalize_subgraph_plan(
          "plan_step_artifact_id": r.content["plan_step_artifact_id"]}
         for r in receipts
     ]
+    content["rationale"] = _recovered_rationale(content, receipts)
     plan = store.write(
         "execution_plan", content, producer_step_id="planner.finalize_repaired_subgraph",
         parent_node_ids=(*draft.parent_node_ids, draft.artifact_id, *[r.artifact_id for r in receipts]),

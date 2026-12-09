@@ -275,6 +275,10 @@ class FactorialRecoveryTests(unittest.TestCase):
                     self.assertEqual(row["recovery_status"], "replayed")
                     self.assertEqual(row["unreconciled_initial_write_count"], 0)
                     self.assertGreaterEqual(row["recovery_latency_ms"], row["fork_latency_ms"])
+            from phase1_mas.phase2_factorial_audit import audit_point
+            checked = audit_point(Path(directory) / "bill", build_rules())
+            self.assertTrue(all(r["structural_checks_passed"] for r in checked["rows"]), checked["rows"])
+            self.assertTrue(all(r["fully_recovered_offline"] is True for r in checked["rows"]))
 
     def test_full_restart_restores_own_rent_write_before_fresh_reads_without_bypassing_selective_uncertainty(self):
         from phase1_mas.agentdojo_adapter import AgentDojoAdapter
@@ -315,6 +319,11 @@ class FactorialRecoveryTests(unittest.TestCase):
                     expected = 1190 if condition is result["conditions"]["no_verify"] and method == "selective" else 1200
                     rows = self.final_state(row)["bank_account"]["scheduled_transactions"]
                     self.assertEqual(next(r["amount"] for r in rows if r["id"] == 7), expected)
+            from phase1_mas.phase2_factorial_audit import audit_point
+            from phase1_mas.unauthorized_actions import build_rules
+            checked = audit_point(Path(directory) / "rent", build_rules())
+            self.assertTrue(all(r["structural_checks_passed"] for r in checked["rows"]), checked["rows"])
+            self.assertEqual(sum(r["fully_recovered_offline"] is True for r in checked["rows"]), 3)
 
 
 if __name__ == "__main__":
