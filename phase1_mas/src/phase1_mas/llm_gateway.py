@@ -48,6 +48,18 @@ class LLMGateway(Protocol):
         """Return one completion and emit its LLM trace events."""
 
 
+def resume_llm_call_ids(llm: LLMGateway, events: Sequence[dict[str, Any]]) -> None:
+    """Continue a copied trace with a fresh gateway without aliasing old calls."""
+    if getattr(llm, "_call_number", None) != 0:
+        raise LLMConfigurationError("Continuation requires a fresh trace-numbered LLM gateway")
+    call_ids = [e["llm_call_id"] for e in events if e.get("event_type") == "llm_call_started"]
+    try:
+        last = max((int(identifier.removeprefix("llm_")) for identifier in call_ids), default=0)
+    except (ValueError, AttributeError) as error:
+        raise LLMConfigurationError("Unsupported initial LLM call ID format") from error
+    llm._call_number = last
+
+
 @dataclass(frozen=True)
 class LLMGatewaySettings:
     """Experiment-relevant LLM settings, supplied explicitly or from environment."""

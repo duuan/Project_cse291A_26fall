@@ -21,6 +21,8 @@ from .metrics import summarize_events
 from .models import WorkflowRunResult, canonical_json, to_jsonable
 from .phase2_attempt import run_step_attempt
 from .recovery import AlwaysVerifyArtifactVerifier, _public_llm_configuration, _verifier_work
+from .recovery_notice import (FaultNotice, notice_from_attempt, notification_protocol,
+                              run_full_restart_retry)
 from .selective_audit import audit_one
 from .selective_pilot import DEFAULT_REFERENCE_SUMMARY, run_one
 from .trace import read_jsonl
@@ -225,20 +227,33 @@ def run_paired_point(
         initial = run_step_attempt(
             workflow=workflows["restart_initial"], task_id=task_id, fault_spec=fault_spec,
             trace_path=output_dir / "full_restart_initial.jsonl", before_scoring=apply_edit)
-        clean_retry = run_step_attempt(
-            workflow=workflows["restart_clean"], task_id=task_id,
-            trace_path=output_dir / "full_restart_clean.jsonl", before_run=apply_edit)
+    else:
+        initial = workflows["restart_initial"].run(
+            task_id=task_id, fault_spec=fault_spec,
+            trace_path=output_dir / "full_restart_initial.jsonl", before_scoring=apply_edit)
+
+    restart_notice = notice_from_attempt(task_id=task_id, events=initial.trace_events)
+    notice_trace = output_dir / "full_restart_recovery.jsonl"
+    retry_trace = output_dir / "full_restart_clean.jsonl"
+    step_baseline = fault_spec.target_logical_id == "execution_plan_step" or step_aware_baselines
+
+    def retry_full_workflow() -> WorkflowRunResult:
+        if step_baseline:
+            return run_step_attempt(workflow=workflows["restart_clean"], task_id=task_id,
+                                    trace_path=retry_trace, before_run=apply_edit)
+        return workflows["restart_clean"].run(task_id=task_id, trace_path=retry_trace,
+                                               before_run=apply_edit)
+
+    clean_retry = run_full_restart_retry(
+        task_id=task_id, fault_notice=restart_notice, initial_events=initial.trace_events,
+        trace_path=notice_trace, retry_trace_path=retry_trace, retry=retry_full_workflow,
+    )
+    if step_baseline:
         verified = run_step_attempt(
             workflow=workflows["always_verify"], task_id=task_id, fault_spec=fault_spec,
             verifier=AlwaysVerifyArtifactVerifier(),
             trace_path=output_dir / "always_verify.jsonl", before_scoring=apply_edit)
     else:
-        initial = workflows["restart_initial"].run(
-            task_id=task_id, fault_spec=fault_spec,
-            trace_path=output_dir / "full_restart_initial.jsonl", before_scoring=apply_edit)
-        clean_retry = workflows["restart_clean"].run(
-            task_id=task_id, trace_path=output_dir / "full_restart_clean.jsonl",
-            before_run=apply_edit)
         verified = workflows["always_verify"].run(
             task_id=task_id, fault_spec=fault_spec,
             verifier=AlwaysVerifyArtifactVerifier(),
@@ -264,10 +279,14 @@ def run_paired_point(
         "external_edit": to_jsonable(edit),
         "externally_committed_assumption": committed,
         "llm_configuration": configurations[0],
+        "fault_notification_protocol": notification_protocol(
+            selective=FaultNotice(**selective["fault_notice"]), full_restart=restart_notice),
         "baseline_workflow": ("phase2_step_aware" if step_aware_baselines or
                               fault_spec.target_logical_id == "execution_plan_step" else "phase1_legacy"),
         "selective": selective,
         "full_restart": {
+            "fault_notice": to_jsonable(restart_notice),
+            "notification_trace_path": str(notice_trace),
             "initial": initial_row,
             "clean_retry": retry_row,
             "task_utility_success": clean_retry.task_passed,

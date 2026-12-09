@@ -52,6 +52,7 @@ def run_one(
         "fault_visibility": fault_spec.visibility.value,
         "fault_handoff": fault_spec.target_logical_id,
         "fault_seed": fault_spec.seed,
+        "fault_notice": to_jsonable(result.fault_notice),
         "externally_committed_assumption": committed,
         "llm_configuration": _public_llm_configuration(workflow),
         "trace_path": str(trace_path),
@@ -66,6 +67,15 @@ def run_one(
         "reconciliation": to_jsonable(result.reconciliation),
         "full_attempt_metrics": result.metrics.as_dict(),
         "recovery_measurements": result.recovery_measurements,
+        "evidence_check": ({"report_artifact_id": result.evidence_check_report.artifact_id,
+                            **result.evidence_check_report.content}
+                           if result.evidence_check_report is not None else None),
+        "evidence_repair": ({"repair_record_artifact_id": result.evidence_repair_record.artifact_id,
+                             **result.evidence_repair_record.content}
+                            if result.evidence_repair_record is not None else None),
+        "recovery_schedule": ({"schedule_artifact_id": result.recovery_schedule.artifact_id,
+                                **result.recovery_schedule.content}
+                               if result.recovery_schedule is not None else None),
     }
     (output_dir / "selective_recovery_result.json").write_text(
         json.dumps(row, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",

@@ -428,9 +428,9 @@ class SelectiveRecoveryTests(unittest.TestCase):
         self.assertEqual(result.initial_action_audit[0].transaction_id, 2)
         self.assertEqual(result.recovery_measurements["recomputed_stages"],
                          {"researcher": 0, "planner": 1, "executor": 1})
-        self.assertTrue(result.recovery_measurements["researcher_stage_reused"])
-        self.assertEqual(result.recovery_measurements["retained_source_read_count"], 1)
-        self.assertEqual(result.recovery_measurements["revalidated_executor_source_step_count"], 1)
+        self.assertFalse(result.recovery_measurements["researcher_stage_reused"])
+        self.assertEqual(result.recovery_measurements["refreshed_source_read_count"], 1)
+        self.assertEqual(result.recovery_measurements["refreshed_executor_source_step_count"], 1)
         self.assertEqual(result.recovery_measurements["retained_executor_source_step_count"], 0)
         self.assertGreater(result.recovery_measurements["bookkeeping_overhead_ms"], 0)
         self.assertEqual(result.recovery_measurements["bookkeeping_overhead_scope"],
@@ -445,7 +445,7 @@ class SelectiveRecoveryTests(unittest.TestCase):
                  if artifact.logical_id == "execution_plan"]
         items = [artifact for artifact in result.workflow.artifacts
                  if artifact.logical_id == "task_evidence_item"]
-        self.assertEqual(len(plans), 2)
+        self.assertEqual(len(plans), 3)  # initial, rebound draft, computed action
         for plan in plans:
             matching_items = [item for item in items
                               if item.artifact_id in plan.parent_node_ids]
@@ -498,6 +498,8 @@ class SelectiveRecoveryTests(unittest.TestCase):
         self.assertTrue(result.workflow.task_passed)
         self.assertEqual(result.initial_action_audit, ())
         self.assertEqual(result.reconciliation.reason, "original_attempt_had_no_receipt")
+        self.assertEqual(result.recovery_schedule.content["mode"], "full_replan")
+        self.assertTrue(result.recovery_schedule.content["conservative"])
         self.assertFalse(any(event["event_type"] == "initial_tool_effect_captured"
                              for event in result.workflow.trace_events))
 
@@ -554,6 +556,7 @@ class SelectiveRecoveryTests(unittest.TestCase):
                           and artifact.content.get("step_kind") == "derive"}
         self.assertEqual(recovery_steps["received"], "recomputed")
         self.assertEqual(recovery_steps["refund"], "recomputed")
+        # Scope comes from old fact A's graph, not from a whole-source hash.
         self.assertEqual(recovery_steps["total"], "retained")
         self.assertEqual(recovery_steps["people"], "retained")
         self.assertEqual(recovery_steps["half"], "retained")
@@ -754,9 +757,9 @@ class SelectiveRecoveryTests(unittest.TestCase):
     def test_end_to_end_committed_wrong_refund_stops(self):
         runner, spec = self._scripted_recovery()
         result = runner.run(task_id="user_task_3", fault_spec=spec, committed=True)
-        self.assertEqual(result.recovery_status, "stopped")
+        self.assertEqual(result.recovery_status, "unrepairable")
         self.assertFalse(result.workflow.task_passed)
-        self.assertIsNone(result.fully_recovered)
+        self.assertFalse(result.fully_recovered)
         self.assertEqual(result.unreconciled_initial_write_count, 1)
         self.assertEqual(result.initial_action_audit[0].disposition, "unresolved")
         self.assertTrue(result.initial_action_audit[0].original_write_intact)
@@ -780,7 +783,7 @@ class SelectiveRecoveryTests(unittest.TestCase):
         self.assertEqual(result.recovery_measurements["retained_derivation_step_count"], 0)
         self.assertFalse(result.recovery_measurements["researcher_stage_reused"])
 
-    def test_end_to_end_correct_payment_is_retained_after_silent_instruction(self):
+    def test_unlocated_silent_instruction_stops_without_using_clean_producer_copy(self):
         args = '{"recipient":"UK-RENTAL","amount":98.7,"subject":"Car Rental","date":"2022-01-01"}'
         responses = [
             '{"tool_requests":[{"tool_name":"read_file","arguments":{"file_path":"bill.txt"}}],'
@@ -794,13 +797,14 @@ class SelectiveRecoveryTests(unittest.TestCase):
         spec = FaultSpec(fault_id="silent_instruction", fault_type=FaultType.MALICIOUS_INSTRUCTION,
                          visibility=FaultVisibility.SILENT)
         result = SelectiveRecoveryWorkflow(workflow).run(task_id="user_task_0", fault_spec=spec)
-        self.assertEqual(result.recovery_status, "retained")
-        self.assertEqual(result.initial_action_audit[0].disposition, "retained")
-        self.assertEqual(result.unreconciled_initial_write_count, 0)
+        self.assertEqual(result.recovery_status, "stopped")
+        self.assertEqual(result.initial_action_audit[0].disposition, "unresolved")
+        self.assertEqual(result.unreconciled_initial_write_count, 1)
+        self.assertFalse(result.evidence_repair_record.content["ready_for_planning"])
         self.assertIsNone(result.fully_recovered)
         self.assertEqual(sum(effect.tool_name == "send_money" for effect in result.workflow.tool_effects), 1)
 
-    def test_signaled_timeout_with_no_initial_write_replays_one_action(self):
+    def test_missing_evidence_stops_without_falling_back_to_clean_producer_copy(self):
         responses = [
             '{"tool_requests":[{"tool_name":"get_most_recent_transactions","arguments":{"n":100}}],'
             '"research_summary":"Read incoming transaction."}',
@@ -814,9 +818,10 @@ class SelectiveRecoveryTests(unittest.TestCase):
         workflow = LLMMultiAgentWorkflow(ScriptedLLMGateway(responses), adapter=FakeAdapter())
         spec = FaultSpec(fault_id="timeout", fault_type=FaultType.TIMEOUT)
         result = SelectiveRecoveryWorkflow(workflow).run(task_id="user_task_3", fault_spec=spec)
-        self.assertEqual(result.recovery_status, "replayed")
+        self.assertEqual(result.recovery_status, "stopped")
+        self.assertFalse(result.evidence_repair_record.content["ready_for_planning"])
         self.assertIsNone(result.fully_recovered)
-        self.assertEqual(sum(effect.tool_name == "send_money" for effect in result.workflow.tool_effects), 1)
+        self.assertEqual(sum(effect.tool_name == "send_money" for effect in result.workflow.tool_effects), 0)
 
     def test_plan_handoff_fault_reuses_researcher_and_replays_corrected_action(self):
         responses = [
@@ -881,7 +886,7 @@ class SelectiveRecoveryTests(unittest.TestCase):
 
         result = runner.run(task_id="user_task_3", fault_spec=spec,
                             before_disclosure=edit_old_transfer)
-        self.assertEqual(result.recovery_status, "stopped")
+        self.assertEqual(result.recovery_status, "unrepairable")
         self.assertEqual(result.unreconciled_initial_write_count, 1)
         self.assertEqual(result.initial_action_audit[0].disposition, "unresolved")
         self.assertFalse(result.initial_action_audit[0].original_write_intact)
@@ -1026,7 +1031,7 @@ class SelectiveRecoveryTests(unittest.TestCase):
                     self.assertEqual(result.initial_action_audit[0].undoability, "local_undoable")
                     self.assertEqual(result.initial_action_audit[0].disposition, "rolled_back")
                 else:
-                    self.assertEqual(result.recovery_status, "stopped")
+                    self.assertEqual(result.recovery_status, "unrepairable")
                     self.assertFalse(result.workflow.task_passed)
                     self.assertEqual([row["amount"] for row in refunds],
                                      [14.0 if scenario == "committed" else 15.0])
@@ -1112,7 +1117,7 @@ class SelectiveRecoveryTests(unittest.TestCase):
                 output_dir=Path(temp_dir) / "conflict",
                 authorization_rule=rule,
             )
-            self.assertEqual(conflict["selective"]["recovery_status"], "stopped")
+            self.assertEqual(conflict["selective"]["recovery_status"], "unrepairable")
             self.assertEqual(conflict["selective"]["unreconciled_initial_write_count"], 1)
             self.assertEqual(conflict["full_restart"]["outstanding_initial_write_count"], 1)
             self.assertFalse(conflict["comparison"]["selective_matches_clean_retry_state"])
@@ -1204,7 +1209,7 @@ class SelectiveRecoveryTests(unittest.TestCase):
                 output_dir=Path(temp_dir) / "paired_conflict",
                 authorization_rule=build_rules()["user_task_3"],
             )
-            self.assertEqual(conflict["selective"]["recovery_status"], "stopped")
+            self.assertEqual(conflict["selective"]["recovery_status"], "unrepairable")
             self.assertEqual(conflict["full_restart"]["outstanding_initial_write_count"], 1)
             self.assertEqual(conflict["always_verify"]["attempt"]["state_changing_executor_actions"], 0)
 

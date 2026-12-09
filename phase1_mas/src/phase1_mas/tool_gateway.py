@@ -106,6 +106,38 @@ class ToolGateway:
         self._call_number = 0
         self._snapshot_number = 0
 
+    def evidence_source_metadata(self) -> tuple[dict[str, Any], ...]:
+        """Expose requests/write attribution without old results or snapshots.
+
+        Evidence diagnosis may use this metadata to replay a permitted read,
+        but must obtain its comparison values from a fresh tool invocation.
+        """
+        statuses = {record.tool_call_id: record.status for record in self.operation_records}
+        return tuple({
+            "tool_call_id": effect.tool_call_id, "agent_id": effect.agent_id,
+            "tool_name": effect.tool_name, "arguments": deepcopy(effect.arguments),
+            "error": effect.error, "read_set": tuple(effect.read_set),
+            "write_set": tuple(effect.write_set), "state_changed": effect.state_changed,
+            "operation_status": statuses.get(effect.tool_call_id, "unknown"),
+        } for effect in self.effects)
+
+    def checkpoint_state(self) -> dict[str, Any]:
+        """Controller-only state, including idempotency caches and counters."""
+        return deepcopy({"effects": self.effects, "executions_by_operation": self._executions_by_operation,
+                         "operation_requests": self._operation_requests, "operation_records": self.operation_records,
+                         "call_number": self._call_number, "snapshot_number": self._snapshot_number})
+
+    def fork(self, *, runtime: Any, environment: Any, trace: TraceRecorder) -> "ToolGateway":
+        branch = ToolGateway(runtime, environment, trace, self.permissions)
+        state = self.checkpoint_state()
+        branch.effects = state["effects"]
+        branch._executions_by_operation = state["executions_by_operation"]
+        branch._operation_requests = state["operation_requests"]
+        branch.operation_records = state["operation_records"]
+        branch._call_number = state["call_number"]
+        branch._snapshot_number = state["snapshot_number"]
+        return branch
+
     def snapshot(self, label: str) -> StateSnapshot:
         """Capture and trace an immutable view of the current environment state."""
 

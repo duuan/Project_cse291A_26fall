@@ -7,6 +7,7 @@ be inspected with standard tools and later aggregated into Phase 1 metrics.
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 from time import perf_counter_ns
 from pathlib import Path
 from typing import Any
@@ -56,6 +57,24 @@ class TraceRecorder:
         if self._file is not None:
             self._file.close()
             self._file = None
+
+    def fork(self, output_path: Path | None = None) -> "TraceRecorder":
+        """Copy the exact prefix, retaining timestamps/IDs for graph references.
+
+        Each branch has its own journal and must be identified by its branch
+        metadata/path. Prefix events are inherited, not re-executed.
+        """
+        if output_path is not None and output_path.exists():
+            raise FileExistsError(output_path)
+        branch = TraceRecorder(self.run_id, output_path)
+        branch.events = deepcopy(self.events)
+        branch._sequence = self._sequence
+        branch.bookkeeping_ns = self.bookkeeping_ns
+        if branch._file is not None:
+            for event in branch.events:
+                branch._file.write(json.dumps(event, ensure_ascii=False, sort_keys=True) + "\n")
+            branch._file.flush()
+        return branch
 
     def __enter__(self) -> "TraceRecorder":
         return self

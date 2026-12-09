@@ -105,6 +105,14 @@ class ArtifactStore:
 
         return tuple(sorted(self._consumer_steps.get(artifact_id, set())))
 
+    def fork(self, trace: TraceRecorder) -> "ArtifactStore":
+        """Isolate mutable artifact contents and consumer indexes for recovery."""
+        branch = ArtifactStore(trace)
+        branch._by_logical_id = deepcopy(self._by_logical_id)
+        branch._consumer_steps = deepcopy(self._consumer_steps)
+        branch.bookkeeping_ns = self.bookkeeping_ns
+        return branch
+
     def dependency_edges(self) -> list[dict[str, str]]:
         """Expose artifact-to-artifact/tool links in a simple graph-friendly form."""
 

@@ -76,6 +76,13 @@ class SharedStateLiveRunnerTests(unittest.TestCase):
             result = run_paired(output_dir=output,
                                 llm_factory=lambda: ScriptedLLMGateway(next(calls)))
             rows = result["results"]
+            protocol = result["fault_notification_protocol"]
+            self.assertEqual(protocol["information_scope"], "fault_identity_only")
+            self.assertEqual(protocol["notification_point"], "after_initial_attempt")
+            self.assertEqual(rows["full_restart"]["fault_notice"],
+                             read_jsonl(output / "full_restart_recovery.jsonl")[0]["fault_notice"])
+            self.assertEqual(rows["selective"]["fault_notice"],
+                             protocol["notices_by_recovery_method"]["selective"])
             self.assertTrue(rows["selective"]["task_complete"])
             self.assertEqual(rows["selective"]["rerun_steps"], ["transfer", "confirm"])
             self.assertEqual(rows["selective"]["retained_steps"], ["profile"])
@@ -93,6 +100,7 @@ class SharedStateLiveRunnerTests(unittest.TestCase):
                            and event["artifact"]["artifact_id"] == fault_id)
             self.assertIn("task_evidence:v1", faulted["parent_node_ids"])
             verify_events = read_jsonl(output / "always_verify.jsonl")
+            self.assertFalse(any(e["event_type"] == "fault_disclosed" for e in verify_events))
             plan_check = next(event for event in verify_events
                               if event["event_type"] == "verification_started"
                               and event["logical_id"] == "execution_plan")

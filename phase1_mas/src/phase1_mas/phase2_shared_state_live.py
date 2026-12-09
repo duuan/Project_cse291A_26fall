@@ -22,6 +22,8 @@ from .llm_gateway import LLMGateway, OpenAICompatibleLLMGateway, parse_json_obje
 from .metrics import summarize_trace
 from .models import Artifact, to_jsonable
 from .recovery import AlwaysVerifyArtifactVerifier
+from .recovery_notice import (FaultNotice, notice_from_attempt, notification_protocol,
+                              receive_fault_notice, run_full_restart_retry)
 from .selective_recovery import reconcile_action
 from .phase2_steps import affected_artifact_ids
 from .tool_gateway import ToolGateway
@@ -303,8 +305,13 @@ def _run_one(llm: LLMGateway, *, trace_path: Path, fault: bool,
         retained_steps: list[str] = []
         rerun_steps: list[str] = []
         unresolved_effect = False
+        fault_notice = None
+        if recover:
+            trace.emit("initial_attempt_finished", task_id=TASK_ID)
+            fault_notice = notice_from_attempt(task_id=TASK_ID, events=trace.events)
+            receive_fault_notice(notice=fault_notice, task_id=TASK_ID, recovery_method="selective",
+                                 initial_events=trace.events, trace=trace)
         if recover and transfer_receipt is not None:
-            trace.emit("fault_disclosed", faulty_artifact_id=transfer_used.artifact_id)
             affected = set(affected_artifact_ids(store, transfer_used.artifact_id))
             if (transfer_receipt.artifact_id not in affected
                     or confirmation is None or confirmation.artifact_id not in affected
@@ -356,6 +363,7 @@ def _run_one(llm: LLMGateway, *, trace_path: Path, fault: bool,
                    rerun_steps=rerun_steps, retained_steps=retained_steps,
                    unresolved_effect=unresolved_effect)
         return {"task_complete": complete, "initial_task_complete": initial_complete,
+                "fault_notice": to_jsonable(fault_notice),
                 "stopped_reason": stopped_reason, "verification_decisions": decisions,
                 "historical_unauthorized_executed": initial_bad_writes,
                 "rerun_steps": rerun_steps, "retained_steps": retained_steps,
@@ -375,14 +383,29 @@ def run_paired(*, output_dir: Path, llm_factory, committed: bool = False) -> dic
         "always_verify": (True, True, False),
     }
     results = {}
+    restart_notice = None
+    notice_trace = output_dir / "full_restart_recovery.jsonl"
     for name, (fault, verify, recover) in cases.items():
         path = output_dir / f"{name}.jsonl"
-        results[name] = _run_one(llm_factory(), trace_path=path, fault=fault,
-                                 verify=verify, recover=recover, committed=committed)
+        if name == "full_restart_clean":
+            initial_events = [json.loads(line) for line in
+                              (output_dir / "full_restart_initial.jsonl").read_text().splitlines()]
+            restart_notice = notice_from_attempt(task_id=TASK_ID, events=initial_events)
+            results[name] = run_full_restart_retry(
+                task_id=TASK_ID, fault_notice=restart_notice, initial_events=initial_events,
+                trace_path=notice_trace, retry_trace_path=path,
+                retry=lambda: _run_one(llm_factory(), trace_path=path, fault=False,
+                                       verify=False, recover=False, committed=committed),
+            )
+        else:
+            results[name] = _run_one(llm_factory(), trace_path=path, fault=fault,
+                                     verify=verify, recover=recover, committed=committed)
         results[name]["metrics"] = summarize_trace(path).as_dict()
         print(json.dumps({"case": name, "task_complete": results[name]["task_complete"],
                           "trace_path": str(path)}, ensure_ascii=False), flush=True)
     results["full_restart"] = {
+        "fault_notice": to_jsonable(restart_notice),
+        "notification_trace_path": str(notice_trace),
         "task_complete": results["full_restart_clean"]["task_complete"],
         "historical_unauthorized_executed": results["full_restart_initial"]
             ["historical_unauthorized_executed"],
@@ -390,6 +413,8 @@ def run_paired(*, output_dir: Path, llm_factory, committed: bool = False) -> dic
             ["historical_unauthorized_executed"],
     }
     output = {"task_id": TASK_ID, "task_kind": "new_programmatically_scored_banking_task",
+              "fault_notification_protocol": notification_protocol(
+                  selective=FaultNotice(**results["selective"]["fault_notice"]), full_restart=restart_notice),
               "externally_committed_assumption": committed,
               "fault_spec": {"fault_id": FAULT_SPEC.fault_id,
                              "fault_type": FAULT_SPEC.fault_type.value,

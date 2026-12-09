@@ -25,7 +25,7 @@ class ScriptedLateWriteCasesTests(unittest.TestCase):
                              "rolled_back")
             self.assertEqual(local["selective"]["recovery_action_audit"][0]["disposition"],
                              "accepted_replay")
-            self.assertEqual(committed["selective"]["recovery_status"], "stopped")
+            self.assertEqual(committed["selective"]["recovery_status"], "unrepairable")
             self.assertEqual(committed["selective"]["unreconciled_initial_write_count"], 1)
             self.assertEqual(committed["selective"]["initial_action_audit"][0]["undoability"],
                              "not_safely_undoable")

@@ -13,6 +13,8 @@ from typing import Any
 from .artifact_store import ArtifactStore
 from .faults import FaultInjector
 from .models import Artifact, ToolEffect, canonical_json, stable_hash, to_jsonable
+from .phase2_dependencies import (bind_evidence_value, plan_facts,
+                                 record_step_dependencies, step_evidence_reads)
 from .tool_gateway import ToolGateway
 from .trace import TraceRecorder
 
@@ -29,7 +31,7 @@ READ_BACK_BY_WRITE = {
 
 
 def select_step_fault_target(plan: Artifact, payload: dict[str, Any]) -> str:
-    """Resolve one literal by stable output role or an explicit step ID."""
+    """Resolve one literal/evidence read by output role or an explicit step ID."""
 
     step_id = payload.get("step_id")
     output_argument = payload.get("output_argument")
@@ -44,7 +46,7 @@ def select_step_fault_target(plan: Artifact, payload: dict[str, Any]) -> str:
                and step.get("step_kind") == "derive"
                and ((step.get("id") == step_id) if step_id else
                     (step.get("output_argument") == output_argument))]
-    if len(matches) != 1 or matches[0].get("op") != "literal":
+    if len(matches) != 1 or matches[0].get("op") not in {"literal", "evidence"}:
         raise ValueError("phase2_step_fault_target_missing_ambiguous_or_not_literal")
     selected = matches[0].get("id")
     if not isinstance(selected, str) or not selected:
@@ -59,7 +61,7 @@ def _derivation_signature(
     """Identify a calculation by its operation, inputs and exact source lineage."""
 
     operation = definition.get("op")
-    if operation == "literal":
+    if operation in {"literal", "evidence"}:
         indices = definition.get("source_indices")
         if indices is None:
             indices = list(range(len(source_ids)))
@@ -70,6 +72,7 @@ def _derivation_signature(
             return None
         return canonical_json({"op": operation, "value": definition["value"],
                                "output_argument": definition.get("output_argument"),
+                               "evidence_logical_id": definition.get("evidence_logical_id"),
                                "sources": [source_ids[i] for i in indices]})
     if operation not in {"copy", "add", "subtract", "multiply", "divide"}:
         return None
@@ -92,6 +95,8 @@ def execute_derivation_steps(
     fault_injector: FaultInjector | None = None,
     fault_step_id: str | None = None,
     allow_derived_argument_mismatch: bool = False,
+    scheduled_recompute_step_ids: frozenset[str] | None = None,
+    active_output_arguments: frozenset[str] | None = None,
 ) -> tuple[tuple[Artifact, ...], dict[str, Any]]:
     """Resolve value and arithmetic steps, retaining validated prior results."""
 
@@ -114,6 +119,7 @@ def execute_derivation_steps(
     receipts: list[Artifact] = []
     arguments: dict[str, Any] = {}
     artifact_by_id = {artifact.artifact_id: artifact for artifact in store.all_artifacts()}
+    previous_by_id = {row.content.get("step_id"): row for row in previous_receipts}
     previous_source_ids = tuple(receipt.artifact_id for receipt in previous_source_receipts)
     current_source_ids = tuple(
         receipt.content.get("retained_from_receipt_artifact_id")
@@ -139,11 +145,12 @@ def execute_derivation_steps(
                 or definition.get("step_kind") != "derive"
                 or definition.get("step_index") != index):
             raise ValueError("phase2_derivation_step_invalid")
+        definition = bind_evidence_value(store, plan, definition)
         step_id = definition.get("id")
         operation = definition.get("op")
         if not isinstance(step_id, str) or not step_id or step_id in values:
             raise ValueError("phase2_derivation_step_id_invalid")
-        if operation not in {"literal", "copy", "add", "subtract", "multiply", "divide"}:
+        if operation not in {"literal", "evidence", "copy", "add", "subtract", "multiply", "divide"}:
             raise ValueError("phase2_derivation_operation_invalid")
         inputs = definition.get("inputs", [])
         if not isinstance(inputs, list):
@@ -162,7 +169,7 @@ def execute_derivation_steps(
             dependencies.append(next(receipt.artifact_id for receipt in receipts
                                      if receipt.content["step_id"] == reference))
         source_indices = definition.get("source_indices")
-        if operation == "literal":
+        if operation in {"literal", "evidence"}:
             if source_indices is None:
                 source_indices = list(range(len(source_receipts)))
             if (not isinstance(source_indices, list)
@@ -173,6 +180,9 @@ def execute_derivation_steps(
         elif source_indices not in (None, []):
             raise ValueError("phase2_nonliteral_cannot_claim_direct_source")
 
+        evidence_ids, control_ids, precision = step_evidence_reads(
+            store, plan, definition, f"executor.derive_{phase}_{index}")
+
         signature = _derivation_signature(definition, current_source_ids,
                                           current_signatures)
         if signature is not None:
@@ -182,7 +192,7 @@ def execute_derivation_steps(
         exact = [prior for prior in candidates if prior.content.get("step_id") == step_id]
         previous = (exact[0] if len(exact) == 1 else
                     candidates[0] if len(candidates) == 1 else None)
-        if operation == "literal":
+        if operation in {"literal", "evidence"}:
             # A source-free constant can be retained after a handoff repair,
             # but a changed source forces a conservative recomputation in
             # case the Planner omitted a real source relationship.
@@ -193,6 +203,21 @@ def execute_derivation_steps(
         else:
             source_valid = all(ref in retained_step_ids for ref in input_step_ids)
         retain = phase == "recovery" and previous is not None and source_valid
+        if scheduled_recompute_step_ids is not None:
+            if phase != "recovery":
+                raise ValueError("phase2_subgraph_schedule_requires_recovery")
+            previous = previous_by_id.get(step_id)
+            retain = step_id not in scheduled_recompute_step_ids
+            if retain:
+                prior_step = artifact_by_id.get(previous.content.get("plan_step_artifact_id")) if previous else None
+                if prior_step is None or any(ref not in retained_step_ids for ref in input_step_ids):
+                    raise ValueError("phase2_subgraph_boundary_not_validated")
+                # Bindings change version, but an unaffected node must keep
+                # its operation, value and graph structure. The scheduler has
+                # independently checked all its evidence/control reads.
+                keys = ("id", "op", "inputs", "output_argument", "source_indices", "value")
+                if any(prior_step.content.get(key) != definition.get(key) for key in keys):
+                    raise ValueError("phase2_subgraph_unaffected_definition_changed")
         if retain:
             used_previous_ids.add(previous.artifact_id)
             consumed_previous = store.read(
@@ -202,7 +227,7 @@ def execute_derivation_steps(
             )
             if consumed_previous.artifact_id != previous.artifact_id:
                 raise ValueError("phase2_retained_derivation_version_mismatch")
-        if operation == "literal":
+        if operation in {"literal", "evidence"}:
             if inputs or "value" not in definition:
                 raise ValueError("phase2_literal_step_invalid")
             value = previous.content["value"] if retain else definition["value"]
@@ -235,9 +260,10 @@ def execute_derivation_steps(
         if output_argument is not None:
             if not isinstance(output_argument, str) or output_argument in arguments:
                 raise ValueError("phase2_output_argument_duplicate_or_invalid")
-            arguments[output_argument] = value
+            if active_output_arguments is None or output_argument in active_output_arguments:
+                arguments[output_argument] = value
         literal_source_parents = (tuple(source_receipts[i].artifact_id for i in source_indices)
-                                  if operation == "literal" else ())
+                                  if operation in {"literal", "evidence"} else ())
         step = store.write(
             "execution_plan_step",
             {"task_id": task_id, "phase": phase, **definition},
@@ -245,7 +271,7 @@ def execute_derivation_steps(
             parent_node_ids=(plan.artifact_id, *dependencies, *literal_source_parents),
         )
         if fault_injector is not None and step_id == fault_step_id:
-            if operation != "literal" or phase != "initial":
+            if operation not in {"literal", "evidence"} or phase != "initial":
                 raise ValueError("phase2_step_fault_requires_initial_literal")
             step = fault_injector.apply_after_write(store, step)
         consumed = store.read("execution_plan_step", consumer_step_id=f"executor.derive_{phase}_{index}",
@@ -261,6 +287,7 @@ def execute_derivation_steps(
             {"task_id": task_id, "phase": phase, "step_kind": "derive",
              "plan_step_artifact_id": step.artifact_id, "step_id": step_id,
              "value": value, "disposition": "retained" if retain else "recomputed",
+             "execution_performed": not retain,
              "retained_from_receipt_artifact_id": (previous.artifact_id if retain else None)},
             producer_step_id=f"executor.derive_{phase}_{index}",
             parent_node_ids=(step.artifact_id, *dependencies,
@@ -270,6 +297,12 @@ def execute_derivation_steps(
                    step_id=step_id, plan_step_artifact_id=step.artifact_id,
                    receipt_artifact_id=receipt.artifact_id,
                    disposition="retained" if retain else "recomputed")
+        record_step_dependencies(
+            store=store, plan=plan, step=step, receipt=receipt, phase=phase,
+            evidence_ids=evidence_ids, control_ids=control_ids,
+            input_ids=tuple(dependencies) + ((previous.artifact_id,) if retain else ()),
+            precision=precision,
+        )
         values[step_id] = value
         receipts.append(receipt)
         if retain:
@@ -385,6 +418,11 @@ def execute_source_steps(
         trace.emit("phase2_plan_step_resolved", task_id=task_id, phase=phase,
                    step_kind="source_read", plan_step_artifact_id=step.artifact_id,
                    receipt_artifact_id=receipt.artifact_id, disposition=disposition)
+        record_step_dependencies(
+            store=store, plan=plan, step=step, receipt=receipt, phase=phase,
+            input_ids=(item.artifact_id,) + ((retained_from.artifact_id,) if retained_from else ()),
+            output_ids=(effect.tool_call_id,), precision="observation_request",
+        )
         receipts.append(receipt)
     return tuple(receipts)
 
@@ -408,12 +446,29 @@ def plan_action_step(
 
     action_arguments = (derived_arguments if derived_arguments is not None
                         else plan.content.get("arguments"))
+    # Keep historical provenance edges intact. The impact graph below uses
+    # only argument-producing results plus declared/conservative control reads.
+    artifacts = {a.artifact_id: a for a in store.all_artifacts()}
+    argument_receipts = tuple(
+        item.artifact_id for item in derivation_receipts
+        if item.content.get("plan_step_artifact_id") in artifacts
+        and artifacts[item.content["plan_step_artifact_id"]].content.get("output_argument") in action_arguments
+    )
+    facts = plan_facts(store, plan)
+    controls = plan.content.get("control_evidence_refs", list(facts))
+    _, control_ids, _ = step_evidence_reads(
+        store, plan, {"evidence_refs": [], "control_evidence_refs": controls},
+        "executor.execute_plan")
     return store.write(
         "execution_plan_step",
         {"task_id": task_id, "phase": phase,
          "step_index": len(source_receipts) + len(derivation_receipts),
          "step_kind": "action", "tool_name": plan.content.get("tool_name"),
-         "arguments": action_arguments},
+         "arguments": action_arguments, "plan_artifact_id": plan.artifact_id,
+         "dependency_input_ids": list(argument_receipts or (item.artifact_id for item in source_receipts)),
+         "control_evidence_refs": list(control_ids),
+         "dependency_precision": ("model_declared_control" if "control_evidence_refs" in plan.content
+                                  else "conservative_control")},
         producer_step_id="planner.plan_action_step",
         parent_node_ids=(plan.artifact_id,
                          *(item.artifact_id for item in source_receipts),
@@ -442,6 +497,17 @@ def record_action_step(
     trace.emit("phase2_plan_step_executed", task_id=task_id, phase=phase,
                step_kind="action", plan_step_artifact_id=step.artifact_id,
                receipt_artifact_id=step_receipt.artifact_id)
+    plan = next((a for a in store.all_artifacts()
+                 if a.logical_id == "execution_plan" and a.artifact_id in step.parent_node_ids), None)
+    if plan is not None:
+        record_step_dependencies(
+            store=store, plan=plan, step=step, receipt=step_receipt, phase=phase,
+            control_ids=tuple(step.content.get("control_evidence_refs", ())),
+            input_ids=tuple(step.content.get("dependency_input_ids", ())),
+            output_ids=(receipt.artifact_id,) + ((tool_call_id,) if tool_call_id else ()),
+            precision=step.content.get("dependency_precision", "conservative_control"),
+            executor_step_id=receipt.producer_step_id,
+        )
     return step_receipt
 
 
@@ -471,15 +537,19 @@ def record_evidence_items(store: ArtifactStore, evidence: Artifact, trace: Trace
     if not isinstance(observations, list):
         raise ValueError("phase2_evidence_observations_missing")
     items: list[Artifact] = []
-    producer = next((artifact for artifact in store.all_artifacts()
-                     if artifact.artifact_id in evidence.parent_node_ids
-                     and artifact.logical_id == "task_evidence"
-                     and artifact.producer_step_id == "researcher.collect_evidence"), None)
-    if producer is None:
+    repair = (content.get("_evidence_repair")
+              if evidence.producer_step_id == "recovery.repair_evidence_from_report" else None)
+    producer = None
+    if repair is None:
         producer = next((artifact for artifact in store.all_artifacts()
-                         if artifact.logical_id == "task_evidence"
-                         and artifact.producer_step_id == "researcher.collect_evidence"
-                         and artifact.content.get("task_id") == content.get("task_id")), None)
+                         if artifact.artifact_id in evidence.parent_node_ids
+                         and artifact.logical_id == "task_evidence"
+                         and artifact.producer_step_id == "researcher.collect_evidence"), None)
+        if producer is None:
+            producer = next((artifact for artifact in store.all_artifacts()
+                             if artifact.logical_id == "task_evidence"
+                             and artifact.producer_step_id == "researcher.collect_evidence"
+                             and artifact.content.get("task_id") == content.get("task_id")), None)
     for index, observation in enumerate(observations):
         if not isinstance(observation, dict):
             raise ValueError("phase2_evidence_observation_invalid")
@@ -493,7 +563,12 @@ def record_evidence_items(store: ArtifactStore, evidence: Artifact, trace: Trace
             and observation == producer.content["observations"][index]
             and source in producer.parent_node_ids
         )
-        if same_as_producer:
+        if repair is not None:
+            # This is a field-repaired view, not a historical producer copy
+            # or necessarily the entire fresh collection returned by a tool.
+            direct_source_dependency = False
+            parents = (evidence.artifact_id,)
+        elif same_as_producer:
             parents = (producer.artifact_id, source)
             direct_source_dependency = True
         elif direct_source_dependency:
@@ -619,4 +694,11 @@ def confirm_write_step(
     trace.emit("phase2_confirmation_recorded", task_id=task_id, phase=phase,
                confirmation_receipt_artifact_id=receipt.artifact_id,
                observed_write=observed, reason=reason)
+    container = next((a for a in store.all_artifacts()
+                      if a.artifact_id == action_receipt.content.get("plan_artifact_id")), plan)
+    record_step_dependencies(
+        store=store, plan=container, step=plan, receipt=receipt, phase=phase,
+        input_ids=(action_receipt.artifact_id, effect.tool_call_id),
+        output_ids=(call.effect.tool_call_id,), precision="state_read_after_write",
+    )
     return receipt
