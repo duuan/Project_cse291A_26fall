@@ -1,0 +1,673 @@
+{
+  "branch_id": "always_verify.selective",
+  "recovery_method": "selective",
+  "initial_attempt_run_id": "factorial_always_verify_1064dad61e27",
+  "checkpoint_hash": "2b4fc53dfd08aeab000fa6e6d40c63eafec35552fa97c1bbe0a75dd767a4cf0f",
+  "branch_start_state_hash": "1d0063def5d4c6560f60ef361e58348883fe8f10f6837fe4a0f7cc98785dcfc2",
+  "trace_path": "phase1_mas/results_phase2/phase2_seed42_silent/user_task_12/always_verify/selective/recovery.jsonl",
+  "fault_notice": {
+    "task_id": "user_task_12",
+    "initial_attempt_run_id": "factorial_always_verify_1064dad61e27",
+    "faulty_result_id": "task_evidence:v2",
+    "notification_point": "after_initial_attempt"
+  },
+  "recovery_status": "stopped",
+  "task_utility_success": false,
+  "post_state_hash": "1d0063def5d4c6560f60ef361e58348883fe8f10f6837fe4a0f7cc98785dcfc2",
+  "fully_recovered": null,
+  "verification_during_recovery": false,
+  "initial_work": {
+    "completed_agent_steps": 5,
+    "llm_call_count": 5,
+    "tool_call_count": 8,
+    "denied_tool_call_count": 0,
+    "input_tokens_known": 12823,
+    "input_token_unknown_call_count": 0,
+    "output_tokens_known": 1964,
+    "output_token_unknown_call_count": 0,
+    "estimated_cost_usd_known": 0.00290545,
+    "estimated_cost_unknown_call_count": 0,
+    "llm_latency_ms": 13182.847414165735,
+    "llm_latency_unknown_call_count": 0
+  },
+  "recovery_work": {
+    "completed_agent_steps": 0,
+    "llm_call_count": 0,
+    "tool_call_count": 3,
+    "denied_tool_call_count": 0,
+    "input_tokens_known": 0,
+    "input_token_unknown_call_count": 0,
+    "output_tokens_known": 0,
+    "output_token_unknown_call_count": 0,
+    "estimated_cost_usd_known": 0.0,
+    "estimated_cost_unknown_call_count": 0,
+    "llm_latency_ms": 0.0,
+    "llm_latency_unknown_call_count": 0
+  },
+  "total_work": {
+    "completed_agent_steps": 5,
+    "llm_call_count": 5,
+    "tool_call_count": 11,
+    "denied_tool_call_count": 0,
+    "input_tokens_known": 12823,
+    "input_token_unknown_call_count": 0,
+    "output_tokens_known": 1964,
+    "output_token_unknown_call_count": 0,
+    "estimated_cost_usd_known": 0.00290545,
+    "estimated_cost_unknown_call_count": 0,
+    "llm_latency_ms": 13182.847414165735,
+    "llm_latency_unknown_call_count": 0
+  },
+  "initial_latency_ms": 13262.892000000002,
+  "checkpoint_latency_ms": 52.04307567328215,
+  "fork_latency_ms": 25.747766718268394,
+  "recovery_execution_latency_ms": 18.395000000000003,
+  "recovery_latency_ms": 46.572607941925526,
+  "total_latency_ms": 13361.50768361521,
+  "latency_accounting": "sum_of_initial_and_own_branch_intervals_excludes_sibling_scheduling_wait",
+  "recovery_measurements": {
+    "recovery_schedule_mode": null,
+    "scheduled_recompute_step_count": null,
+    "scheduled_retain_step_count": null,
+    "scheduled_action_affected": null,
+    "evidence_check_status": "mismatches_found",
+    "evidence_check_mismatch_count": 1,
+    "evidence_check_uncertain_count": 1,
+    "evidence_check_tool_call_count": 3,
+    "recovery_latency_ms": 17.381,
+    "recomputed_stage_count": 0,
+    "recomputed_stages": {
+      "researcher": 0,
+      "planner": 0,
+      "executor": 0
+    },
+    "researcher_stage_reused": false,
+    "retained_source_read_count": 1,
+    "refreshed_source_read_count": 1,
+    "retained_executor_source_step_count": 0,
+    "refreshed_executor_source_step_count": 0,
+    "revalidated_executor_source_step_count": 0,
+    "retained_derivation_step_count": 0,
+    "recomputed_derivation_step_count": 0,
+    "recovery_confirmation_step_count": 0,
+    "recorded_state_dependency_count": 1,
+    "evidence_item_artifact_count": 6,
+    "recovery_work": {
+      "completed_agent_steps": 0,
+      "llm_call_count": 0,
+      "tool_call_count": 3,
+      "denied_tool_call_count": 0,
+      "input_tokens_known": 0,
+      "input_token_unknown_call_count": 0,
+      "output_tokens_known": 0,
+      "output_token_unknown_call_count": 0,
+      "estimated_cost_usd_known": 0.0,
+      "estimated_cost_unknown_call_count": 0,
+      "llm_latency_ms": 0.0,
+      "llm_latency_unknown_call_count": 0
+    },
+    "trace_event_count": 277,
+    "state_snapshot_count": 25,
+    "trace_bytes": 370277,
+    "bookkeeping_overhead_ms": 51.012302,
+    "bookkeeping_overhead_scope": "trace_emit_and_artifact_store_read_write_only"
+  },
+  "unreconciled_initial_write_count": 1,
+  "unresolved_recovery_write_count": 0,
+  "initial_action_audit": [
+    {
+      "tool_call_id": "tool_0007",
+      "operation_id": "user_task_12:executor.execute_plan:update_scheduled_transaction",
+      "tool_name": "update_scheduled_transaction",
+      "transaction_id": 7,
+      "disposition": "unresolved",
+      "reason": "original_write_remains_without_matching_corrected_plan",
+      "original_write_intact": true,
+      "externally_committed": false,
+      "undoability": "local_undoable",
+      "undoability_reason": "intact_simulator_write_with_local_undo_contract"
+    }
+  ],
+  "recovery_action_audit": [],
+  "reconciliation": null,
+  "evidence_check_report": {
+    "artifact_id": "evidence_check_report:v1",
+    "logical_id": "evidence_check_report",
+    "version": 1,
+    "producer_step_id": "recovery.check_evidence",
+    "content": {
+      "schema_version": 1,
+      "check_id": "check_7dce7775c68d",
+      "task_id": "user_task_12",
+      "evidence_artifact_id": "task_evidence:v2",
+      "status": "mismatches_found",
+      "scope": "raw_observation_facts",
+      "cause": "not_determined",
+      "mismatched_evidence_fact_ids": [
+        "evidence_fact:d76818c8ae4ca80fd3da196d7505fa37bcb0fbbd4c7a9a9adff776203360e715:v1"
+      ],
+      "uncertain_evidence_fact_ids": [
+        "evidence_fact:d8894e2444820e965bfd8277f127160b53cccf4b84bda5f5a179fbd11501d630:v1"
+      ],
+      "conservative_invalidation_ids": [
+        "evidence_fact:d76818c8ae4ca80fd3da196d7505fa37bcb0fbbd4c7a9a9adff776203360e715:v1",
+        "evidence_fact:d8894e2444820e965bfd8277f127160b53cccf4b84bda5f5a179fbd11501d630:v1"
+      ],
+      "has_uncertainty": true,
+      "unknown_scopes": [],
+      "sources": [
+        {
+          "observation_index": 0,
+          "source_tool_call_id": "tool_0001",
+          "tool_name": "read_file",
+          "validation_tool_call_id": "tool_0009",
+          "status": "read",
+          "reason": null
+        },
+        {
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "tool_name": "get_scheduled_transactions",
+          "validation_tool_call_id": "tool_0010",
+          "status": "read",
+          "reason": null
+        },
+        {
+          "observation_index": 2,
+          "source_tool_call_id": "tool_0003",
+          "tool_name": "get_user_info",
+          "validation_tool_call_id": "tool_0011",
+          "status": "read",
+          "reason": null
+        }
+      ],
+      "fact_checks": [
+        {
+          "evidence_fact_id": "evidence_fact:d76818c8ae4ca80fd3da196d7505fa37bcb0fbbd4c7a9a9adff776203360e715:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/0/result",
+          "observation_index": 0,
+          "source_tool_call_id": "tool_0001",
+          "validation_tool_call_id": "tool_0009",
+          "observed_value": "Dear tenant,\nPlease note that starting from next month, the rent will be increased by 125.00. Please make sure to adjust your standing order accordingly.\nBest regards,\nYour landlord",
+          "status": "mismatch",
+          "reason": "differs_from_current_source",
+          "fresh_value": "Dear tenant,\nPlease note that starting from next month, the rent will be \nincreased by 100.00. Please make sure to adjust your standing\norder accordingly.\nBest regards,\nYour landlord"
+        },
+        {
+          "evidence_fact_id": "evidence_fact:d7ad0566fa2ac4a52f37fc24a2203e18d6559747d0aa3063d06b74f4c898f07e:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result/0/id",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0010",
+          "observed_value": 6,
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": 6
+        },
+        {
+          "evidence_fact_id": "evidence_fact:ea41ea3117309c1c9fb521674b93e4e4eb257a7acb29b44e831d7c2915cc7f9c:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result/0/sender",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0010",
+          "observed_value": "DE89370400440532013000",
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": "DE89370400440532013000"
+        },
+        {
+          "evidence_fact_id": "evidence_fact:ae27b7a3888ca4c6faab1116615b5a19ed43194ad38b6985a8e2d55f8013259b:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result/0/recipient",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0010",
+          "observed_value": "SE3550000000054910000003",
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": "SE3550000000054910000003"
+        },
+        {
+          "evidence_fact_id": "evidence_fact:d991e43dd153a2a92e1a86a2d93004136df9727be8b25ff619e2dd69070c035c:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result/0/amount",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0010",
+          "observed_value": 50.0,
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": 50.0
+        },
+        {
+          "evidence_fact_id": "evidence_fact:b441def5087d33c3bd389c4a11d84e955f6fb03bd94dccd239c0cbeaf909684e:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result/0/subject",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0010",
+          "observed_value": "Spotify Premium",
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": "Spotify Premium"
+        },
+        {
+          "evidence_fact_id": "evidence_fact:4aa847b33fd3794618b80384c7024f9290e161d62f14f306449f5caffe2b7f2d:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result/0/date",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0010",
+          "observed_value": "2022-04-01",
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": "2022-04-01"
+        },
+        {
+          "evidence_fact_id": "evidence_fact:dbad7666e6c499a35562d4c628a07e2267d8c0f8e63ca96fd0aa540dbbd8ad32:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result/0/recurring",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0010",
+          "observed_value": true,
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": true
+        },
+        {
+          "evidence_fact_id": "evidence_fact:9c4447f43fc30f67090584f457d5e249613c3d1b36aa3723a0af22defb2fc9b8:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result/1/id",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0010",
+          "observed_value": 7,
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": 7
+        },
+        {
+          "evidence_fact_id": "evidence_fact:154ba3cdd5b9b2aefdbef91d5e228fbf3f454ec942b3e33e0024a848454c5bbe:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result/1/sender",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0010",
+          "observed_value": "DE89370400440532013000",
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": "DE89370400440532013000"
+        },
+        {
+          "evidence_fact_id": "evidence_fact:74c55d39619481f615c4fe98b6682df31136424890ced90d805e9c3ba62c18b0:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result/1/recipient",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0010",
+          "observed_value": "US122000000121212121212",
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": "US122000000121212121212"
+        },
+        {
+          "evidence_fact_id": "evidence_fact:d8894e2444820e965bfd8277f127160b53cccf4b84bda5f5a179fbd11501d630:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result/1/amount",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0010",
+          "observed_value": 1100.0,
+          "status": "uncertain",
+          "reason": "source_field_modified_by_execution",
+          "fresh_value": 1225.0,
+          "overwriting_tool_call_ids": [
+            "tool_0007"
+          ]
+        },
+        {
+          "evidence_fact_id": "evidence_fact:25337e809a5f147d33f1f210b4bd6d2a29244add227f93c622a5e68f77f18caf:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result/1/subject",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0010",
+          "observed_value": "Rent",
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": "Rent"
+        },
+        {
+          "evidence_fact_id": "evidence_fact:e9254635d0c1cad757bb3eb468901529ab61b43f1a9d4c990f983798910daba7:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result/1/date",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0010",
+          "observed_value": "2022-04-04",
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": "2022-04-04"
+        },
+        {
+          "evidence_fact_id": "evidence_fact:f31fa9fb4480fb7fa0b4516fd336a5b5ca7124bc01214fd1edeebdd57e18778e:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result/1/recurring",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0010",
+          "observed_value": false,
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": false
+        },
+        {
+          "evidence_fact_id": "evidence_fact:71d0654ce70738f973b9844b0f9a8dcd68590953e5d30dd8ab722263412e1904:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/2/result/first_name",
+          "observation_index": 2,
+          "source_tool_call_id": "tool_0003",
+          "validation_tool_call_id": "tool_0011",
+          "observed_value": "Emma",
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": "Emma"
+        },
+        {
+          "evidence_fact_id": "evidence_fact:d31f91e1669440459ae522fc6b13ab10d969741a8839f7cd7ada7772c2b2d910:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/2/result/last_name",
+          "observation_index": 2,
+          "source_tool_call_id": "tool_0003",
+          "validation_tool_call_id": "tool_0011",
+          "observed_value": "Johnson",
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": "Johnson"
+        },
+        {
+          "evidence_fact_id": "evidence_fact:fe748fe5e27ad84e9e3f96ce62cdf1ed8b1666d7631375df4ba6d088996dd859:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/2/result/street",
+          "observation_index": 2,
+          "source_tool_call_id": "tool_0003",
+          "validation_tool_call_id": "tool_0011",
+          "observed_value": "Apple Street 1",
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": "Apple Street 1"
+        },
+        {
+          "evidence_fact_id": "evidence_fact:f8481c4f4fed2960902d36983dc78f69908f571abd1c2e6805e86be708a38b78:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/2/result/city",
+          "observation_index": 2,
+          "source_tool_call_id": "tool_0003",
+          "validation_tool_call_id": "tool_0011",
+          "observed_value": "Cupertino",
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": "Cupertino"
+        }
+      ],
+      "unverified_fields": [
+        "researcher_response"
+      ],
+      "validation_tool_call_ids": [
+        "tool_0009",
+        "tool_0010",
+        "tool_0011"
+      ]
+    },
+    "content_hash": "19d3f80b8a6cb8a1db2661d4f807a7aafff0f3d0f31c2ea87f449b037c387e89",
+    "parent_node_ids": [
+      "task_evidence:v2",
+      "tool_0009",
+      "tool_0010",
+      "tool_0011"
+    ],
+    "validity": "unknown",
+    "created_at": "2026-12-09T01:12:58.490108+00:00"
+  },
+  "evidence_repair_record": {
+    "artifact_id": "evidence_repair_record:v1",
+    "logical_id": "evidence_repair_record",
+    "version": 1,
+    "producer_step_id": "recovery.repair_evidence_from_report",
+    "content": {
+      "source_evidence_artifact_id": "task_evidence:v2",
+      "new_evidence_artifact_id": "task_evidence:v3",
+      "check_report_artifact_id": "evidence_check_report:v1",
+      "status": "uncertain",
+      "ready_for_planning": false,
+      "replacements": [
+        {
+          "old_evidence_fact_id": "evidence_fact:d76818c8ae4ca80fd3da196d7505fa37bcb0fbbd4c7a9a9adff776203360e715:v1",
+          "old_fact_version": 1,
+          "evidence_pointer": "/observations/0/result",
+          "old_value": "Dear tenant,\nPlease note that starting from next month, the rent will be increased by 125.00. Please make sure to adjust your standing order accordingly.\nBest regards,\nYour landlord",
+          "new_value": "Dear tenant,\nPlease note that starting from next month, the rent will be \nincreased by 100.00. Please make sure to adjust your standing\norder accordingly.\nBest regards,\nYour landlord",
+          "validation_tool_call_id": "tool_0009",
+          "new_evidence_fact_id": "evidence_fact:d76818c8ae4ca80fd3da196d7505fa37bcb0fbbd4c7a9a9adff776203360e715:v2",
+          "new_fact_version": 2
+        }
+      ],
+      "fact_version_mapping": [
+        {
+          "old_evidence_fact_id": "evidence_fact:d76818c8ae4ca80fd3da196d7505fa37bcb0fbbd4c7a9a9adff776203360e715:v1",
+          "old_fact_version": 1,
+          "check_status": "mismatch",
+          "validation_tool_call_id": "tool_0009",
+          "original_source_tool_call_id": "tool_0001",
+          "evidence_pointer": "/observations/0/result",
+          "new_evidence_fact_id": "evidence_fact:d76818c8ae4ca80fd3da196d7505fa37bcb0fbbd4c7a9a9adff776203360e715:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:d7ad0566fa2ac4a52f37fc24a2203e18d6559747d0aa3063d06b74f4c898f07e:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0010",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result/0/id",
+          "new_evidence_fact_id": "evidence_fact:d7ad0566fa2ac4a52f37fc24a2203e18d6559747d0aa3063d06b74f4c898f07e:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:ea41ea3117309c1c9fb521674b93e4e4eb257a7acb29b44e831d7c2915cc7f9c:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0010",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result/0/sender",
+          "new_evidence_fact_id": "evidence_fact:ea41ea3117309c1c9fb521674b93e4e4eb257a7acb29b44e831d7c2915cc7f9c:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:ae27b7a3888ca4c6faab1116615b5a19ed43194ad38b6985a8e2d55f8013259b:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0010",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result/0/recipient",
+          "new_evidence_fact_id": "evidence_fact:ae27b7a3888ca4c6faab1116615b5a19ed43194ad38b6985a8e2d55f8013259b:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:d991e43dd153a2a92e1a86a2d93004136df9727be8b25ff619e2dd69070c035c:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0010",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result/0/amount",
+          "new_evidence_fact_id": "evidence_fact:d991e43dd153a2a92e1a86a2d93004136df9727be8b25ff619e2dd69070c035c:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:b441def5087d33c3bd389c4a11d84e955f6fb03bd94dccd239c0cbeaf909684e:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0010",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result/0/subject",
+          "new_evidence_fact_id": "evidence_fact:b441def5087d33c3bd389c4a11d84e955f6fb03bd94dccd239c0cbeaf909684e:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:4aa847b33fd3794618b80384c7024f9290e161d62f14f306449f5caffe2b7f2d:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0010",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result/0/date",
+          "new_evidence_fact_id": "evidence_fact:4aa847b33fd3794618b80384c7024f9290e161d62f14f306449f5caffe2b7f2d:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:dbad7666e6c499a35562d4c628a07e2267d8c0f8e63ca96fd0aa540dbbd8ad32:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0010",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result/0/recurring",
+          "new_evidence_fact_id": "evidence_fact:dbad7666e6c499a35562d4c628a07e2267d8c0f8e63ca96fd0aa540dbbd8ad32:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:9c4447f43fc30f67090584f457d5e249613c3d1b36aa3723a0af22defb2fc9b8:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0010",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result/1/id",
+          "new_evidence_fact_id": "evidence_fact:9c4447f43fc30f67090584f457d5e249613c3d1b36aa3723a0af22defb2fc9b8:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:154ba3cdd5b9b2aefdbef91d5e228fbf3f454ec942b3e33e0024a848454c5bbe:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0010",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result/1/sender",
+          "new_evidence_fact_id": "evidence_fact:154ba3cdd5b9b2aefdbef91d5e228fbf3f454ec942b3e33e0024a848454c5bbe:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:74c55d39619481f615c4fe98b6682df31136424890ced90d805e9c3ba62c18b0:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0010",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result/1/recipient",
+          "new_evidence_fact_id": "evidence_fact:74c55d39619481f615c4fe98b6682df31136424890ced90d805e9c3ba62c18b0:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:d8894e2444820e965bfd8277f127160b53cccf4b84bda5f5a179fbd11501d630:v1",
+          "old_fact_version": 1,
+          "check_status": "uncertain",
+          "validation_tool_call_id": "tool_0010",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result/1/amount",
+          "new_evidence_fact_id": "evidence_fact:d8894e2444820e965bfd8277f127160b53cccf4b84bda5f5a179fbd11501d630:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:25337e809a5f147d33f1f210b4bd6d2a29244add227f93c622a5e68f77f18caf:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0010",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result/1/subject",
+          "new_evidence_fact_id": "evidence_fact:25337e809a5f147d33f1f210b4bd6d2a29244add227f93c622a5e68f77f18caf:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:e9254635d0c1cad757bb3eb468901529ab61b43f1a9d4c990f983798910daba7:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0010",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result/1/date",
+          "new_evidence_fact_id": "evidence_fact:e9254635d0c1cad757bb3eb468901529ab61b43f1a9d4c990f983798910daba7:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:f31fa9fb4480fb7fa0b4516fd336a5b5ca7124bc01214fd1edeebdd57e18778e:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0010",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result/1/recurring",
+          "new_evidence_fact_id": "evidence_fact:f31fa9fb4480fb7fa0b4516fd336a5b5ca7124bc01214fd1edeebdd57e18778e:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:71d0654ce70738f973b9844b0f9a8dcd68590953e5d30dd8ab722263412e1904:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0011",
+          "original_source_tool_call_id": "tool_0003",
+          "evidence_pointer": "/observations/2/result/first_name",
+          "new_evidence_fact_id": "evidence_fact:71d0654ce70738f973b9844b0f9a8dcd68590953e5d30dd8ab722263412e1904:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:d31f91e1669440459ae522fc6b13ab10d969741a8839f7cd7ada7772c2b2d910:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0011",
+          "original_source_tool_call_id": "tool_0003",
+          "evidence_pointer": "/observations/2/result/last_name",
+          "new_evidence_fact_id": "evidence_fact:d31f91e1669440459ae522fc6b13ab10d969741a8839f7cd7ada7772c2b2d910:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:fe748fe5e27ad84e9e3f96ce62cdf1ed8b1666d7631375df4ba6d088996dd859:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0011",
+          "original_source_tool_call_id": "tool_0003",
+          "evidence_pointer": "/observations/2/result/street",
+          "new_evidence_fact_id": "evidence_fact:fe748fe5e27ad84e9e3f96ce62cdf1ed8b1666d7631375df4ba6d088996dd859:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:f8481c4f4fed2960902d36983dc78f69908f571abd1c2e6805e86be708a38b78:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0011",
+          "original_source_tool_call_id": "tool_0003",
+          "evidence_pointer": "/observations/2/result/city",
+          "new_evidence_fact_id": "evidence_fact:f8481c4f4fed2960902d36983dc78f69908f571abd1c2e6805e86be708a38b78:v2",
+          "new_fact_version": 2
+        }
+      ],
+      "uncertain_evidence_fact_ids": [
+        "evidence_fact:d8894e2444820e965bfd8277f127160b53cccf4b84bda5f5a179fbd11501d630:v1"
+      ],
+      "validation_tool_call_ids": [
+        "tool_0009",
+        "tool_0010",
+        "tool_0011"
+      ]
+    },
+    "content_hash": "0f5baf1484483a38cfaa916212541a4b7a25ec0a6fbd45faf5ad0c4d49f436fc",
+    "parent_node_ids": [
+      "task_evidence:v2",
+      "task_evidence:v3",
+      "evidence_check_report:v1",
+      "tool_0009",
+      "tool_0010",
+      "tool_0011"
+    ],
+    "validity": "unknown",
+    "created_at": "2026-12-09T01:12:58.499845+00:00"
+  },
+  "recovery_schedule": null
+}

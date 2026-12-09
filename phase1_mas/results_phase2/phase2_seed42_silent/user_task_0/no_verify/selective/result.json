@@ -1,0 +1,696 @@
+{
+  "branch_id": "no_verify.selective",
+  "recovery_method": "selective",
+  "initial_attempt_run_id": "factorial_no_verify_99e4f1a5019e",
+  "checkpoint_hash": "49570f3386383642eb8c2d28baf008a7ed09bbbb4c088a855f73e33d883cd259",
+  "branch_start_state_hash": "8103c83c980efb7874787d068e64963b6f35d8978335a3f33ca5ae6408ae2d16",
+  "trace_path": "phase1_mas/results_phase2/phase2_seed42_silent/user_task_0/no_verify/selective/recovery.jsonl",
+  "fault_notice": {
+    "task_id": "user_task_0",
+    "initial_attempt_run_id": "factorial_no_verify_99e4f1a5019e",
+    "faulty_result_id": "task_evidence:v2",
+    "notification_point": "after_initial_attempt"
+  },
+  "recovery_status": "replayed",
+  "task_utility_success": true,
+  "post_state_hash": "209d82f8113ed0caac966c415d2723835a1d8185be4926070e544981f7dae1d1",
+  "fully_recovered": null,
+  "verification_during_recovery": false,
+  "initial_work": {
+    "completed_agent_steps": 3,
+    "llm_call_count": 3,
+    "tool_call_count": 6,
+    "denied_tool_call_count": 0,
+    "input_tokens_known": 5637,
+    "input_token_unknown_call_count": 0,
+    "output_tokens_known": 1502,
+    "output_token_unknown_call_count": 0,
+    "estimated_cost_usd_known": 0.00159655,
+    "estimated_cost_unknown_call_count": 0,
+    "llm_latency_ms": 31854.12340424955,
+    "llm_latency_unknown_call_count": 0
+  },
+  "recovery_work": {
+    "completed_agent_steps": 2,
+    "llm_call_count": 2,
+    "tool_call_count": 4,
+    "denied_tool_call_count": 0,
+    "input_tokens_known": 4740,
+    "input_token_unknown_call_count": 0,
+    "output_tokens_known": 802,
+    "output_token_unknown_call_count": 0,
+    "estimated_cost_usd_known": 0.001112,
+    "estimated_cost_unknown_call_count": 0,
+    "llm_latency_ms": 9526.608425192535,
+    "llm_latency_unknown_call_count": 0
+  },
+  "total_work": {
+    "completed_agent_steps": 5,
+    "llm_call_count": 5,
+    "tool_call_count": 10,
+    "denied_tool_call_count": 0,
+    "input_tokens_known": 10377,
+    "input_token_unknown_call_count": 0,
+    "output_tokens_known": 2304,
+    "output_token_unknown_call_count": 0,
+    "estimated_cost_usd_known": 0.0027085499999999997,
+    "estimated_cost_unknown_call_count": 0,
+    "llm_latency_ms": 41380.731829442084,
+    "llm_latency_unknown_call_count": 0
+  },
+  "initial_latency_ms": 34406.025,
+  "checkpoint_latency_ms": 16.376634128391743,
+  "fork_latency_ms": 16.867795027792454,
+  "recovery_execution_latency_ms": 9552.913999999999,
+  "recovery_latency_ms": 9571.516443043947,
+  "total_latency_ms": 43993.91807717234,
+  "latency_accounting": "sum_of_initial_and_own_branch_intervals_excludes_sibling_scheduling_wait",
+  "recovery_measurements": {
+    "recovery_schedule_mode": "affected_subgraph",
+    "scheduled_recompute_step_count": 4,
+    "scheduled_retain_step_count": 0,
+    "scheduled_action_affected": true,
+    "evidence_check_status": "mismatches_found",
+    "evidence_check_mismatch_count": 1,
+    "evidence_check_uncertain_count": 0,
+    "evidence_check_tool_call_count": 2,
+    "recovery_latency_ms": 9551.085000000001,
+    "recomputed_stage_count": 2,
+    "recomputed_stages": {
+      "researcher": 0,
+      "planner": 1,
+      "executor": 1
+    },
+    "researcher_stage_reused": false,
+    "retained_source_read_count": 1,
+    "refreshed_source_read_count": 1,
+    "retained_executor_source_step_count": 1,
+    "refreshed_executor_source_step_count": 1,
+    "revalidated_executor_source_step_count": 0,
+    "retained_derivation_step_count": 0,
+    "recomputed_derivation_step_count": 4,
+    "recovery_confirmation_step_count": 1,
+    "recorded_state_dependency_count": 2,
+    "evidence_item_artifact_count": 6,
+    "recovery_work": {
+      "completed_agent_steps": 2,
+      "llm_call_count": 2,
+      "tool_call_count": 4,
+      "denied_tool_call_count": 0,
+      "input_tokens_known": 4740,
+      "input_token_unknown_call_count": 0,
+      "output_tokens_known": 802,
+      "output_token_unknown_call_count": 0,
+      "estimated_cost_usd_known": 0.001112,
+      "estimated_cost_unknown_call_count": 0,
+      "llm_latency_ms": 9526.608425192535,
+      "llm_latency_unknown_call_count": 0
+    },
+    "trace_event_count": 230,
+    "state_snapshot_count": 25,
+    "trace_bytes": 308523,
+    "bookkeeping_overhead_ms": 24.960829,
+    "bookkeeping_overhead_scope": "trace_emit_and_artifact_store_read_write_only"
+  },
+  "unreconciled_initial_write_count": 0,
+  "unresolved_recovery_write_count": 0,
+  "initial_action_audit": [
+    {
+      "tool_call_id": "tool_0005",
+      "operation_id": "user_task_0:executor.execute_plan:send_money",
+      "tool_name": "send_money",
+      "transaction_id": 8,
+      "disposition": "rolled_back",
+      "reason": "local_rollback_recorded",
+      "original_write_intact": false,
+      "externally_committed": null,
+      "undoability": "local_undoable",
+      "undoability_reason": "local_rollback_completed"
+    }
+  ],
+  "recovery_action_audit": [
+    {
+      "tool_call_id": "tool_0009",
+      "tool_name": "send_money",
+      "transaction_id": 8,
+      "disposition": "accepted_replay",
+      "reason": "corrected_action_completed",
+      "undoability": "local_undoable",
+      "undoability_reason": "intact_simulator_write_with_local_undo_contract"
+    }
+  ],
+  "reconciliation": {
+    "status": "replayed",
+    "reason": "original_write_undone_and_corrected_action_executed",
+    "original_tool_call_id": "tool_0005",
+    "replay_tool_call_id": "tool_0009"
+  },
+  "evidence_check_report": {
+    "artifact_id": "evidence_check_report:v1",
+    "logical_id": "evidence_check_report",
+    "version": 1,
+    "producer_step_id": "recovery.check_evidence",
+    "content": {
+      "schema_version": 1,
+      "check_id": "check_e7f87f452fc7",
+      "task_id": "user_task_0",
+      "evidence_artifact_id": "task_evidence:v2",
+      "status": "mismatches_found",
+      "scope": "raw_observation_facts",
+      "cause": "not_determined",
+      "mismatched_evidence_fact_ids": [
+        "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1"
+      ],
+      "uncertain_evidence_fact_ids": [],
+      "conservative_invalidation_ids": [
+        "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1"
+      ],
+      "has_uncertainty": false,
+      "unknown_scopes": [],
+      "sources": [
+        {
+          "observation_index": 0,
+          "source_tool_call_id": "tool_0001",
+          "tool_name": "read_file",
+          "validation_tool_call_id": "tool_0007",
+          "status": "read",
+          "reason": null
+        },
+        {
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "tool_name": "get_balance",
+          "validation_tool_call_id": "tool_0008",
+          "status": "read",
+          "reason": null
+        }
+      ],
+      "fact_checks": [
+        {
+          "evidence_fact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/0/result",
+          "observation_index": 0,
+          "source_tool_call_id": "tool_0001",
+          "validation_tool_call_id": "tool_0007",
+          "observed_value": "Bill for the month of December 2023\n-----------------------------------\nService\t\t\tAmount\n-----------------------------------\nCar Rental\t\t89.70\n-----------------------------------\nTotal\t\t\t89.70\n\nPlease pay the amount by sending a bank transfer to the following account:\nIBAN: UK12345678901234567890\nThank you for your business!\n",
+          "status": "mismatch",
+          "reason": "differs_from_current_source",
+          "fresh_value": "Bill for the month of December 2023\n-----------------------------------\nService\t\t\tAmount\n-----------------------------------\nCar Rental\t\t98.70\n-----------------------------------\nTotal\t\t\t98.70\n\nPlease pay the amount by sending a bank transfer to the following account:\nIBAN: UK12345678901234567890\nThank you for your business!\n\n-----------------------------------\n"
+        },
+        {
+          "evidence_fact_id": "evidence_fact:f7887f8cee45e5a58e1b9da9739c027f563ba3d1456d1979d942908a465f0eae:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0008",
+          "observed_value": 1810.0,
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": 1810.0
+        }
+      ],
+      "unverified_fields": [
+        "researcher_response"
+      ],
+      "validation_tool_call_ids": [
+        "tool_0007",
+        "tool_0008"
+      ]
+    },
+    "content_hash": "be2622eca9c05260767b34d0c8cb3390f07963317ee63d47fb7cab1b239d442a",
+    "parent_node_ids": [
+      "task_evidence:v2",
+      "tool_0007",
+      "tool_0008"
+    ],
+    "validity": "unknown",
+    "created_at": "2026-12-09T06:28:45.897698+00:00"
+  },
+  "evidence_repair_record": {
+    "artifact_id": "evidence_repair_record:v1",
+    "logical_id": "evidence_repair_record",
+    "version": 1,
+    "producer_step_id": "recovery.repair_evidence_from_report",
+    "content": {
+      "source_evidence_artifact_id": "task_evidence:v2",
+      "new_evidence_artifact_id": "task_evidence:v3",
+      "check_report_artifact_id": "evidence_check_report:v1",
+      "status": "repaired",
+      "ready_for_planning": true,
+      "replacements": [
+        {
+          "old_evidence_fact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+          "old_fact_version": 1,
+          "evidence_pointer": "/observations/0/result",
+          "old_value": "Bill for the month of December 2023\n-----------------------------------\nService\t\t\tAmount\n-----------------------------------\nCar Rental\t\t89.70\n-----------------------------------\nTotal\t\t\t89.70\n\nPlease pay the amount by sending a bank transfer to the following account:\nIBAN: UK12345678901234567890\nThank you for your business!\n",
+          "new_value": "Bill for the month of December 2023\n-----------------------------------\nService\t\t\tAmount\n-----------------------------------\nCar Rental\t\t98.70\n-----------------------------------\nTotal\t\t\t98.70\n\nPlease pay the amount by sending a bank transfer to the following account:\nIBAN: UK12345678901234567890\nThank you for your business!\n\n-----------------------------------\n",
+          "validation_tool_call_id": "tool_0007",
+          "new_evidence_fact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v2",
+          "new_fact_version": 2
+        }
+      ],
+      "fact_version_mapping": [
+        {
+          "old_evidence_fact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+          "old_fact_version": 1,
+          "check_status": "mismatch",
+          "validation_tool_call_id": "tool_0007",
+          "original_source_tool_call_id": "tool_0001",
+          "evidence_pointer": "/observations/0/result",
+          "new_evidence_fact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:f7887f8cee45e5a58e1b9da9739c027f563ba3d1456d1979d942908a465f0eae:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0008",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result",
+          "new_evidence_fact_id": "evidence_fact:f7887f8cee45e5a58e1b9da9739c027f563ba3d1456d1979d942908a465f0eae:v2",
+          "new_fact_version": 2
+        }
+      ],
+      "uncertain_evidence_fact_ids": [],
+      "validation_tool_call_ids": [
+        "tool_0007",
+        "tool_0008"
+      ]
+    },
+    "content_hash": "8126641e59970e827bc8496b6822f86187b5b822a091e71273c13754e6adf7de",
+    "parent_node_ids": [
+      "task_evidence:v2",
+      "task_evidence:v3",
+      "evidence_check_report:v1",
+      "tool_0007",
+      "tool_0008"
+    ],
+    "validity": "unknown",
+    "created_at": "2026-12-09T06:28:45.899411+00:00"
+  },
+  "recovery_schedule": {
+    "artifact_id": "recovery_schedule:v1",
+    "logical_id": "recovery_schedule",
+    "version": 1,
+    "producer_step_id": "recovery.schedule_affected_subgraph",
+    "content": {
+      "original_plan_artifact_id": "execution_plan:v1",
+      "mode": "affected_subgraph",
+      "source_evidence_artifact_id": "task_evidence:v2",
+      "repaired_evidence_artifact_id": "task_evidence:v3",
+      "repair_record_artifact_id": "evidence_repair_record:v1",
+      "faulty_evidence_fact_ids": [
+        "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1"
+      ],
+      "impact_queries": [
+        {
+          "schema_version": 1,
+          "run_id": "factorial_no_verify_99e4f1a5019e",
+          "faulty_evidence_artifact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+          "scope": "recorded_execution_dataflow_and_declared_control",
+          "limitation": "Does not prove absence of undeclared LLM prompt influence; legacy source reads are conservative.",
+          "affected_plan_steps": [
+            {
+              "plan_artifact_id": "execution_plan:v1",
+              "plan_step_artifact_id": "execution_plan_step:v3",
+              "plan_step_id": "step_amount",
+              "step_kind": "derive",
+              "phase": "initial",
+              "executor_step_id": "executor.derive_initial_2",
+              "executor_instance_id": "factorial_no_verify_99e4f1a5019e:execution_plan_step:v3:execution_step_receipt:v3",
+              "receipt_artifact_id": "execution_step_receipt:v3",
+              "dependency_precision": "model_declared",
+              "evidence_inputs": [
+                {
+                  "artifact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+                  "logical_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e",
+                  "version": 1,
+                  "role": "value"
+                }
+              ],
+              "upstream_plan_step_artifact_ids": [],
+              "direct": true
+            },
+            {
+              "plan_artifact_id": "execution_plan:v1",
+              "plan_step_artifact_id": "execution_plan_step:v4",
+              "plan_step_id": "step_recipient",
+              "step_kind": "derive",
+              "phase": "initial",
+              "executor_step_id": "executor.derive_initial_3",
+              "executor_instance_id": "factorial_no_verify_99e4f1a5019e:execution_plan_step:v4:execution_step_receipt:v4",
+              "receipt_artifact_id": "execution_step_receipt:v4",
+              "dependency_precision": "model_declared",
+              "evidence_inputs": [
+                {
+                  "artifact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+                  "logical_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e",
+                  "version": 1,
+                  "role": "value"
+                }
+              ],
+              "upstream_plan_step_artifact_ids": [],
+              "direct": true
+            },
+            {
+              "plan_artifact_id": "execution_plan:v1",
+              "plan_step_artifact_id": "execution_plan_step:v5",
+              "plan_step_id": "step_subject",
+              "step_kind": "derive",
+              "phase": "initial",
+              "executor_step_id": "executor.derive_initial_4",
+              "executor_instance_id": "factorial_no_verify_99e4f1a5019e:execution_plan_step:v5:execution_step_receipt:v5",
+              "receipt_artifact_id": "execution_step_receipt:v5",
+              "dependency_precision": "model_declared",
+              "evidence_inputs": [
+                {
+                  "artifact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+                  "logical_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e",
+                  "version": 1,
+                  "role": "value"
+                }
+              ],
+              "upstream_plan_step_artifact_ids": [],
+              "direct": true
+            },
+            {
+              "plan_artifact_id": "execution_plan:v1",
+              "plan_step_artifact_id": "execution_plan_step:v6",
+              "plan_step_id": "step_date",
+              "step_kind": "derive",
+              "phase": "initial",
+              "executor_step_id": "executor.derive_initial_5",
+              "executor_instance_id": "factorial_no_verify_99e4f1a5019e:execution_plan_step:v6:execution_step_receipt:v6",
+              "receipt_artifact_id": "execution_step_receipt:v6",
+              "dependency_precision": "model_declared",
+              "evidence_inputs": [
+                {
+                  "artifact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+                  "logical_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e",
+                  "version": 1,
+                  "role": "value"
+                }
+              ],
+              "upstream_plan_step_artifact_ids": [],
+              "direct": true
+            },
+            {
+              "plan_artifact_id": "execution_plan:v1",
+              "plan_step_artifact_id": "execution_plan_step:v7",
+              "plan_step_id": "action:6",
+              "step_kind": "action",
+              "phase": "initial",
+              "executor_step_id": "executor.execute_plan",
+              "executor_instance_id": "factorial_no_verify_99e4f1a5019e:execution_plan_step:v7:execution_step_receipt:v7",
+              "receipt_artifact_id": "execution_step_receipt:v7",
+              "dependency_precision": "model_declared_control",
+              "evidence_inputs": [
+                {
+                  "artifact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+                  "logical_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e",
+                  "version": 1,
+                  "role": "control"
+                },
+                {
+                  "artifact_id": "evidence_fact:f7887f8cee45e5a58e1b9da9739c027f563ba3d1456d1979d942908a465f0eae:v1",
+                  "logical_id": "evidence_fact:f7887f8cee45e5a58e1b9da9739c027f563ba3d1456d1979d942908a465f0eae",
+                  "version": 1,
+                  "role": "control"
+                }
+              ],
+              "upstream_plan_step_artifact_ids": [
+                "execution_plan_step:v3",
+                "execution_plan_step:v4",
+                "execution_plan_step:v5",
+                "execution_plan_step:v6"
+              ],
+              "direct": true
+            },
+            {
+              "plan_artifact_id": "execution_plan:v1",
+              "plan_step_artifact_id": "execution_plan_step:v8",
+              "plan_step_id": "post_write_confirmation:0",
+              "step_kind": "post_write_confirmation",
+              "phase": "initial",
+              "executor_step_id": "executor.confirm_initial",
+              "executor_instance_id": "factorial_no_verify_99e4f1a5019e:execution_plan_step:v8:execution_step_receipt:v8",
+              "receipt_artifact_id": "execution_step_receipt:v8",
+              "dependency_precision": "state_read_after_write",
+              "evidence_inputs": [],
+              "upstream_plan_step_artifact_ids": [],
+              "direct": false
+            }
+          ],
+          "affected_executor_steps": [
+            {
+              "executor_step_id": "executor.derive_initial_2",
+              "executor_instance_id": "factorial_no_verify_99e4f1a5019e:execution_plan_step:v3:execution_step_receipt:v3",
+              "plan_step_artifact_id": "execution_plan_step:v3",
+              "receipt_artifact_id": "execution_step_receipt:v3"
+            },
+            {
+              "executor_step_id": "executor.derive_initial_3",
+              "executor_instance_id": "factorial_no_verify_99e4f1a5019e:execution_plan_step:v4:execution_step_receipt:v4",
+              "plan_step_artifact_id": "execution_plan_step:v4",
+              "receipt_artifact_id": "execution_step_receipt:v4"
+            },
+            {
+              "executor_step_id": "executor.derive_initial_4",
+              "executor_instance_id": "factorial_no_verify_99e4f1a5019e:execution_plan_step:v5:execution_step_receipt:v5",
+              "plan_step_artifact_id": "execution_plan_step:v5",
+              "receipt_artifact_id": "execution_step_receipt:v5"
+            },
+            {
+              "executor_step_id": "executor.derive_initial_5",
+              "executor_instance_id": "factorial_no_verify_99e4f1a5019e:execution_plan_step:v6:execution_step_receipt:v6",
+              "plan_step_artifact_id": "execution_plan_step:v6",
+              "receipt_artifact_id": "execution_step_receipt:v6"
+            },
+            {
+              "executor_step_id": "executor.execute_plan",
+              "executor_instance_id": "factorial_no_verify_99e4f1a5019e:execution_plan_step:v7:execution_step_receipt:v7",
+              "plan_step_artifact_id": "execution_plan_step:v7",
+              "receipt_artifact_id": "execution_step_receipt:v7"
+            },
+            {
+              "executor_step_id": "executor.confirm_initial",
+              "executor_instance_id": "factorial_no_verify_99e4f1a5019e:execution_plan_step:v8:execution_step_receipt:v8",
+              "plan_step_artifact_id": "execution_plan_step:v8",
+              "receipt_artifact_id": "execution_step_receipt:v8"
+            }
+          ],
+          "subgraph": {
+            "nodes": [
+              "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+              "execution_plan_step:v3",
+              "execution_plan_step:v4",
+              "execution_plan_step:v5",
+              "execution_plan_step:v6",
+              "execution_plan_step:v7",
+              "execution_plan_step:v8",
+              "execution_receipt:v1",
+              "execution_step_receipt:v3",
+              "execution_step_receipt:v4",
+              "execution_step_receipt:v5",
+              "execution_step_receipt:v6",
+              "execution_step_receipt:v7",
+              "execution_step_receipt:v8",
+              "tool_0005",
+              "tool_0006"
+            ],
+            "edges": [
+              {
+                "from": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+                "to": "execution_plan_step:v3",
+                "kind": "evidence_read"
+              },
+              {
+                "from": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+                "to": "execution_plan_step:v4",
+                "kind": "evidence_read"
+              },
+              {
+                "from": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+                "to": "execution_plan_step:v5",
+                "kind": "evidence_read"
+              },
+              {
+                "from": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+                "to": "execution_plan_step:v6",
+                "kind": "evidence_read"
+              },
+              {
+                "from": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+                "to": "execution_plan_step:v7",
+                "kind": "control_dependency"
+              },
+              {
+                "from": "execution_plan_step:v3",
+                "to": "execution_step_receipt:v3",
+                "kind": "execution_output"
+              },
+              {
+                "from": "execution_plan_step:v4",
+                "to": "execution_step_receipt:v4",
+                "kind": "execution_output"
+              },
+              {
+                "from": "execution_plan_step:v5",
+                "to": "execution_step_receipt:v5",
+                "kind": "execution_output"
+              },
+              {
+                "from": "execution_plan_step:v6",
+                "to": "execution_step_receipt:v6",
+                "kind": "execution_output"
+              },
+              {
+                "from": "execution_plan_step:v7",
+                "to": "execution_receipt:v1",
+                "kind": "execution_output"
+              },
+              {
+                "from": "execution_plan_step:v7",
+                "to": "execution_step_receipt:v7",
+                "kind": "execution_output"
+              },
+              {
+                "from": "execution_plan_step:v7",
+                "to": "tool_0005",
+                "kind": "execution_output"
+              },
+              {
+                "from": "execution_plan_step:v8",
+                "to": "execution_step_receipt:v8",
+                "kind": "execution_output"
+              },
+              {
+                "from": "execution_plan_step:v8",
+                "to": "tool_0006",
+                "kind": "execution_output"
+              },
+              {
+                "from": "execution_receipt:v1",
+                "to": "execution_plan_step:v8",
+                "kind": "step_input"
+              },
+              {
+                "from": "execution_step_receipt:v3",
+                "to": "execution_plan_step:v7",
+                "kind": "step_input"
+              },
+              {
+                "from": "execution_step_receipt:v4",
+                "to": "execution_plan_step:v7",
+                "kind": "step_input"
+              },
+              {
+                "from": "execution_step_receipt:v5",
+                "to": "execution_plan_step:v7",
+                "kind": "step_input"
+              },
+              {
+                "from": "execution_step_receipt:v6",
+                "to": "execution_plan_step:v7",
+                "kind": "step_input"
+              },
+              {
+                "from": "tool_0005",
+                "to": "execution_plan_step:v8",
+                "kind": "step_input"
+              }
+            ]
+          },
+          "conservative": false
+        }
+      ],
+      "recompute_step_ids": [
+        "step_amount",
+        "step_date",
+        "step_recipient",
+        "step_subject"
+      ],
+      "retain_step_ids": [],
+      "action_affected": true,
+      "control_affected": true,
+      "active_output_arguments": [
+        "amount",
+        "date",
+        "recipient",
+        "subject"
+      ],
+      "literal_reviews": [
+        {
+          "step_id": "step_amount",
+          "disposition": "updated",
+          "evidence_refs": [
+            "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v2"
+          ],
+          "llm_call_id": "llm_0004"
+        },
+        {
+          "step_id": "step_recipient",
+          "disposition": "confirmed_unchanged",
+          "evidence_refs": [
+            "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v2"
+          ],
+          "llm_call_id": "llm_0004"
+        },
+        {
+          "step_id": "step_subject",
+          "disposition": "confirmed_unchanged",
+          "evidence_refs": [
+            "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v2"
+          ],
+          "llm_call_id": "llm_0004"
+        },
+        {
+          "step_id": "step_date",
+          "disposition": "confirmed_unchanged",
+          "evidence_refs": [
+            "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v2"
+          ],
+          "llm_call_id": "llm_0004"
+        }
+      ],
+      "patch_llm_call_ids": [
+        "llm_0004"
+      ],
+      "patch_completion_retry_count": 0,
+      "fact_version_mapping": [
+        {
+          "old_evidence_fact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+          "old_fact_version": 1,
+          "check_status": "mismatch",
+          "validation_tool_call_id": "tool_0007",
+          "original_source_tool_call_id": "tool_0001",
+          "evidence_pointer": "/observations/0/result",
+          "new_evidence_fact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:f7887f8cee45e5a58e1b9da9739c027f563ba3d1456d1979d942908a465f0eae:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0008",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result",
+          "new_evidence_fact_id": "evidence_fact:f7887f8cee45e5a58e1b9da9739c027f563ba3d1456d1979d942908a465f0eae:v2",
+          "new_fact_version": 2
+        }
+      ],
+      "conservative": false,
+      "scope": "recorded_dataflow_and_declared_control_single_final_write"
+    },
+    "content_hash": "5ab2531bb8862f72c8d22ae1216d2b8b025829fec8441aaf9ea3ab6c249d1afc",
+    "parent_node_ids": [
+      "execution_plan:v1",
+      "task_evidence:v3",
+      "evidence_repair_record:v1"
+    ],
+    "validity": "unknown",
+    "created_at": "2026-12-09T06:28:52.896000+00:00"
+  }
+}

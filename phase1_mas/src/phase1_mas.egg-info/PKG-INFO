@@ -1,5 +1,6 @@
 Metadata-Version: 2.4
 Name: phase1-mas
 Version: 0.1.0
-Summary: Deterministic multi-agent fault-injection workflow for the course project
+Summary: LLM multi-agent fault-injection workflow for the course project
 Requires-Python: >=3.10
+Requires-Dist: openai>=1.59.7

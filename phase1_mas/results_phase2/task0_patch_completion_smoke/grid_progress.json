@@ -1,0 +1,11 @@
+{
+  "completed": [
+    {
+      "task_id": "user_task_0",
+      "result_path": "phase1_mas/results_phase2/task0_patch_completion_smoke/user_task_0/factorial_result.json",
+      "initial_attempt_count": 2,
+      "recovery_branch_count": 4
+    }
+  ],
+  "failed": []
+}

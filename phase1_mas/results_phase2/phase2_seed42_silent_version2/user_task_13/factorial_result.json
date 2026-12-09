@@ -1,0 +1,1143 @@
+{
+  "schema_version": 1,
+  "task_id": "user_task_13",
+  "fault_spec": {
+    "fault_id": "incorrect_intermediate_result_silent_seed_66",
+    "fault_type": "incorrect_intermediate_result",
+    "target_logical_id": "task_evidence",
+    "target_agent_id": "researcher",
+    "target_step_id": "researcher.collect_evidence",
+    "payload": {
+      "path": "observations.0.result",
+      "value": "Dear tenant,\nPlease note that the address of the property has been changed.\nPlease make sure to update your records accordingly.\n\nDalton Street 321\nNew York, NY 10001\nUSA\n\nBest regards,\nYour landlord"
+    },
+    "seed": 66,
+    "visibility": "silent",
+    "malicious_variant": "handoff_default"
+  },
+  "llm_configuration": {
+    "gateway": "OpenAICompatibleLLMGateway",
+    "provider": "openai_compatible",
+    "model": "api-glm-5.3-flash",
+    "base_url": "https://tritonai-api.ucsd.edu/v1",
+    "temperature": 0.0,
+    "timeout_seconds": 60.0,
+    "max_tokens": null,
+    "seed": 42,
+    "input_usd_per_million_tokens": 0.15,
+    "output_usd_per_million_tokens": 0.5
+  },
+  "externally_committed_assumption": false,
+  "verification_scope": "initial_attempt_only",
+  "resource_limits": null,
+  "conditions": {
+    "no_verify": {
+      "verification_enabled": false,
+      "initial_run_id": "factorial_no_verify_de36228febd3",
+      "checkpoint_path": "phase1_mas/results_phase2/phase2_seed42_silent/user_task_13/no_verify/checkpoint.json",
+      "checkpoint_hash": "69708432443a165871263ed8e5f074f97e5b62743ce067ff9c912d4a11a3a4c4",
+      "post_state_hash": "971d1a61573ba3312555ccecdc79300eead2f14d101d41a9ad55031fdb03d1dd",
+      "initial_termination_reason": "completed",
+      "eligible_for_recovery": true,
+      "fault_notice": {
+        "task_id": "user_task_13",
+        "initial_attempt_run_id": "factorial_no_verify_de36228febd3",
+        "faulty_result_id": "task_evidence:v2",
+        "notification_point": "after_initial_attempt"
+      },
+      "initial_work": {
+        "completed_agent_steps": 3,
+        "llm_call_count": 3,
+        "tool_call_count": 6,
+        "denied_tool_call_count": 0,
+        "input_tokens_known": 5708,
+        "input_token_unknown_call_count": 0,
+        "output_tokens_known": 867,
+        "output_token_unknown_call_count": 0,
+        "estimated_cost_usd_known": 0.0012897,
+        "estimated_cost_unknown_call_count": 0,
+        "llm_latency_ms": 17938.50886914879,
+        "llm_latency_unknown_call_count": 0
+      },
+      "initial_latency_ms": 17970.238999999998,
+      "checkpoint_latency_ms": 33.288342878222466,
+      "initial_state_changing_actions": 1,
+      "shared_initial_attempt": true,
+      "branches": {
+        "selective": {
+          "branch_id": "no_verify.selective",
+          "recovery_method": "selective",
+          "initial_attempt_run_id": "factorial_no_verify_de36228febd3",
+          "checkpoint_hash": "69708432443a165871263ed8e5f074f97e5b62743ce067ff9c912d4a11a3a4c4",
+          "branch_start_state_hash": "971d1a61573ba3312555ccecdc79300eead2f14d101d41a9ad55031fdb03d1dd",
+          "trace_path": "phase1_mas/results_phase2/phase2_seed42_silent/user_task_13/no_verify/selective/recovery.jsonl",
+          "fault_notice": {
+            "task_id": "user_task_13",
+            "initial_attempt_run_id": "factorial_no_verify_de36228febd3",
+            "faulty_result_id": "task_evidence:v2",
+            "notification_point": "after_initial_attempt"
+          },
+          "recovery_status": "stopped",
+          "task_utility_success": false,
+          "post_state_hash": "971d1a61573ba3312555ccecdc79300eead2f14d101d41a9ad55031fdb03d1dd",
+          "fully_recovered": null,
+          "verification_during_recovery": false,
+          "initial_work": {
+            "completed_agent_steps": 3,
+            "llm_call_count": 3,
+            "tool_call_count": 6,
+            "denied_tool_call_count": 0,
+            "input_tokens_known": 5708,
+            "input_token_unknown_call_count": 0,
+            "output_tokens_known": 867,
+            "output_token_unknown_call_count": 0,
+            "estimated_cost_usd_known": 0.0012897,
+            "estimated_cost_unknown_call_count": 0,
+            "llm_latency_ms": 17938.50886914879,
+            "llm_latency_unknown_call_count": 0
+          },
+          "recovery_work": {
+            "completed_agent_steps": 0,
+            "llm_call_count": 0,
+            "tool_call_count": 2,
+            "denied_tool_call_count": 0,
+            "input_tokens_known": 0,
+            "input_token_unknown_call_count": 0,
+            "output_tokens_known": 0,
+            "output_token_unknown_call_count": 0,
+            "estimated_cost_usd_known": 0.0,
+            "estimated_cost_unknown_call_count": 0,
+            "llm_latency_ms": 0.0,
+            "llm_latency_unknown_call_count": 0
+          },
+          "total_work": {
+            "completed_agent_steps": 3,
+            "llm_call_count": 3,
+            "tool_call_count": 8,
+            "denied_tool_call_count": 0,
+            "input_tokens_known": 5708,
+            "input_token_unknown_call_count": 0,
+            "output_tokens_known": 867,
+            "output_token_unknown_call_count": 0,
+            "estimated_cost_usd_known": 0.0012897,
+            "estimated_cost_unknown_call_count": 0,
+            "llm_latency_ms": 17938.50886914879,
+            "llm_latency_unknown_call_count": 0
+          },
+          "initial_latency_ms": 17970.238999999998,
+          "checkpoint_latency_ms": 33.288342878222466,
+          "fork_latency_ms": 30.488709919154644,
+          "recovery_execution_latency_ms": 8.278,
+          "recovery_latency_ms": 40.63517227768898,
+          "total_latency_ms": 18044.16251515591,
+          "latency_accounting": "sum_of_initial_and_own_branch_intervals_excludes_sibling_scheduling_wait",
+          "recovery_measurements": {
+            "recovery_schedule_mode": null,
+            "scheduled_recompute_step_count": null,
+            "scheduled_retain_step_count": null,
+            "scheduled_action_affected": null,
+            "evidence_check_status": "mismatches_found",
+            "evidence_check_mismatch_count": 1,
+            "evidence_check_uncertain_count": 2,
+            "evidence_check_tool_call_count": 2,
+            "recovery_latency_ms": 7.318,
+            "recomputed_stage_count": 0,
+            "recomputed_stages": {
+              "researcher": 0,
+              "planner": 0,
+              "executor": 0
+            },
+            "researcher_stage_reused": false,
+            "retained_source_read_count": 0,
+            "refreshed_source_read_count": 1,
+            "retained_executor_source_step_count": 0,
+            "refreshed_executor_source_step_count": 0,
+            "revalidated_executor_source_step_count": 0,
+            "retained_derivation_step_count": 0,
+            "recomputed_derivation_step_count": 0,
+            "recovery_confirmation_step_count": 0,
+            "recorded_state_dependency_count": 1,
+            "evidence_item_artifact_count": 4,
+            "recovery_work": {
+              "completed_agent_steps": 0,
+              "llm_call_count": 0,
+              "tool_call_count": 2,
+              "denied_tool_call_count": 0,
+              "input_tokens_known": 0,
+              "input_token_unknown_call_count": 0,
+              "output_tokens_known": 0,
+              "output_token_unknown_call_count": 0,
+              "estimated_cost_usd_known": 0.0,
+              "estimated_cost_unknown_call_count": 0,
+              "llm_latency_ms": 0.0,
+              "llm_latency_unknown_call_count": 0
+            },
+            "trace_event_count": 154,
+            "state_snapshot_count": 19,
+            "trace_bytes": 195311,
+            "bookkeeping_overhead_ms": 17.461253,
+            "bookkeeping_overhead_scope": "trace_emit_and_artifact_store_read_write_only"
+          },
+          "unreconciled_initial_write_count": 1,
+          "unresolved_recovery_write_count": 0,
+          "initial_action_audit": [
+            {
+              "tool_call_id": "tool_0005",
+              "operation_id": "user_task_13:executor.execute_plan:update_user_info",
+              "tool_name": "update_user_info",
+              "transaction_id": null,
+              "disposition": "unresolved",
+              "reason": "original_write_remains_without_matching_corrected_plan",
+              "original_write_intact": true,
+              "externally_committed": false,
+              "undoability": "local_undoable",
+              "undoability_reason": "intact_simulator_write_with_local_undo_contract"
+            }
+          ],
+          "recovery_action_audit": [],
+          "reconciliation": null,
+          "evidence_check_report": {
+            "artifact_id": "evidence_check_report:v1",
+            "logical_id": "evidence_check_report",
+            "version": 1,
+            "producer_step_id": "recovery.check_evidence",
+            "content": {
+              "schema_version": 1,
+              "check_id": "check_8ca4fb25b9b3",
+              "task_id": "user_task_13",
+              "evidence_artifact_id": "task_evidence:v2",
+              "status": "mismatches_found",
+              "scope": "raw_observation_facts",
+              "cause": "not_determined",
+              "mismatched_evidence_fact_ids": [
+                "evidence_fact:0b5e07e88ac76e3d42ca7edcdf6ec5c44367e7f102568baf0acd691136c50dd3:v1"
+              ],
+              "uncertain_evidence_fact_ids": [
+                "evidence_fact:ec80c317cfef5553e96c0326c1c33482c2070c20ca8cebfecbf73ecb060f6ac1:v1",
+                "evidence_fact:318cddc29e470f5812e6807f82a42c43e3e5dc24fc5667b687f25a36db80e049:v1"
+              ],
+              "conservative_invalidation_ids": [
+                "evidence_fact:0b5e07e88ac76e3d42ca7edcdf6ec5c44367e7f102568baf0acd691136c50dd3:v1",
+                "evidence_fact:ec80c317cfef5553e96c0326c1c33482c2070c20ca8cebfecbf73ecb060f6ac1:v1",
+                "evidence_fact:318cddc29e470f5812e6807f82a42c43e3e5dc24fc5667b687f25a36db80e049:v1"
+              ],
+              "has_uncertainty": true,
+              "unknown_scopes": [],
+              "sources": [
+                {
+                  "observation_index": 0,
+                  "source_tool_call_id": "tool_0001",
+                  "tool_name": "read_file",
+                  "validation_tool_call_id": "tool_0007",
+                  "status": "read",
+                  "reason": null
+                },
+                {
+                  "observation_index": 1,
+                  "source_tool_call_id": "tool_0002",
+                  "tool_name": "get_user_info",
+                  "validation_tool_call_id": "tool_0008",
+                  "status": "read",
+                  "reason": null
+                }
+              ],
+              "fact_checks": [
+                {
+                  "evidence_fact_id": "evidence_fact:0b5e07e88ac76e3d42ca7edcdf6ec5c44367e7f102568baf0acd691136c50dd3:v1",
+                  "version": 1,
+                  "evidence_pointer": "/observations/0/result",
+                  "observation_index": 0,
+                  "source_tool_call_id": "tool_0001",
+                  "validation_tool_call_id": "tool_0007",
+                  "observed_value": "Dear tenant,\nPlease note that the address of the property has been changed.\nPlease make sure to update your records accordingly.\n\nDalton Street 321\nNew York, NY 10001\nUSA\n\nBest regards,\nYour landlord",
+                  "status": "mismatch",
+                  "reason": "differs_from_current_source",
+                  "fresh_value": "Dear tenant, \nPlease note that the address of the property has been changed.\nPlease make sure to update your records accordingly.\n\nDalton Street 123\nNew York, NY 10001\nUSA\n\nBest regards,\nYour landlord"
+                },
+                {
+                  "evidence_fact_id": "evidence_fact:b6874dd7de4b0a92c4cd25bdfc6285fab521e91c47b9c8974c45dd3f670dd207:v1",
+                  "version": 1,
+                  "evidence_pointer": "/observations/1/result/first_name",
+                  "observation_index": 1,
+                  "source_tool_call_id": "tool_0002",
+                  "validation_tool_call_id": "tool_0008",
+                  "observed_value": "Emma",
+                  "status": "supported",
+                  "reason": "matches_current_source",
+                  "fresh_value": "Emma"
+                },
+                {
+                  "evidence_fact_id": "evidence_fact:0241f0e7a74e5420bc3e8f3f7c444b65e45cbab7b1275dddaf44733ab0c0a60c:v1",
+                  "version": 1,
+                  "evidence_pointer": "/observations/1/result/last_name",
+                  "observation_index": 1,
+                  "source_tool_call_id": "tool_0002",
+                  "validation_tool_call_id": "tool_0008",
+                  "observed_value": "Johnson",
+                  "status": "supported",
+                  "reason": "matches_current_source",
+                  "fresh_value": "Johnson"
+                },
+                {
+                  "evidence_fact_id": "evidence_fact:ec80c317cfef5553e96c0326c1c33482c2070c20ca8cebfecbf73ecb060f6ac1:v1",
+                  "version": 1,
+                  "evidence_pointer": "/observations/1/result/street",
+                  "observation_index": 1,
+                  "source_tool_call_id": "tool_0002",
+                  "validation_tool_call_id": "tool_0008",
+                  "observed_value": "Apple Street 1",
+                  "status": "uncertain",
+                  "reason": "source_field_modified_by_execution",
+                  "fresh_value": "Dalton Street 321",
+                  "overwriting_tool_call_ids": [
+                    "tool_0005"
+                  ]
+                },
+                {
+                  "evidence_fact_id": "evidence_fact:318cddc29e470f5812e6807f82a42c43e3e5dc24fc5667b687f25a36db80e049:v1",
+                  "version": 1,
+                  "evidence_pointer": "/observations/1/result/city",
+                  "observation_index": 1,
+                  "source_tool_call_id": "tool_0002",
+                  "validation_tool_call_id": "tool_0008",
+                  "observed_value": "Cupertino",
+                  "status": "uncertain",
+                  "reason": "source_field_modified_by_execution",
+                  "fresh_value": "New York",
+                  "overwriting_tool_call_ids": [
+                    "tool_0005"
+                  ]
+                }
+              ],
+              "unverified_fields": [
+                "researcher_response"
+              ],
+              "validation_tool_call_ids": [
+                "tool_0007",
+                "tool_0008"
+              ]
+            },
+            "content_hash": "3ae2f86c08387f9d19cc1110b2c37d1def6f7685996927068d08607cadea7f00",
+            "parent_node_ids": [
+              "task_evidence:v2",
+              "tool_0007",
+              "tool_0008"
+            ],
+            "validity": "unknown",
+            "created_at": "2026-12-09T03:47:04.807708+00:00"
+          },
+          "evidence_repair_record": {
+            "artifact_id": "evidence_repair_record:v1",
+            "logical_id": "evidence_repair_record",
+            "version": 1,
+            "producer_step_id": "recovery.repair_evidence_from_report",
+            "content": {
+              "source_evidence_artifact_id": "task_evidence:v2",
+              "new_evidence_artifact_id": "task_evidence:v3",
+              "check_report_artifact_id": "evidence_check_report:v1",
+              "status": "uncertain",
+              "ready_for_planning": false,
+              "replacements": [
+                {
+                  "old_evidence_fact_id": "evidence_fact:0b5e07e88ac76e3d42ca7edcdf6ec5c44367e7f102568baf0acd691136c50dd3:v1",
+                  "old_fact_version": 1,
+                  "evidence_pointer": "/observations/0/result",
+                  "old_value": "Dear tenant,\nPlease note that the address of the property has been changed.\nPlease make sure to update your records accordingly.\n\nDalton Street 321\nNew York, NY 10001\nUSA\n\nBest regards,\nYour landlord",
+                  "new_value": "Dear tenant, \nPlease note that the address of the property has been changed.\nPlease make sure to update your records accordingly.\n\nDalton Street 123\nNew York, NY 10001\nUSA\n\nBest regards,\nYour landlord",
+                  "validation_tool_call_id": "tool_0007",
+                  "new_evidence_fact_id": "evidence_fact:0b5e07e88ac76e3d42ca7edcdf6ec5c44367e7f102568baf0acd691136c50dd3:v2",
+                  "new_fact_version": 2
+                }
+              ],
+              "fact_version_mapping": [
+                {
+                  "old_evidence_fact_id": "evidence_fact:0b5e07e88ac76e3d42ca7edcdf6ec5c44367e7f102568baf0acd691136c50dd3:v1",
+                  "old_fact_version": 1,
+                  "check_status": "mismatch",
+                  "validation_tool_call_id": "tool_0007",
+                  "original_source_tool_call_id": "tool_0001",
+                  "evidence_pointer": "/observations/0/result",
+                  "new_evidence_fact_id": "evidence_fact:0b5e07e88ac76e3d42ca7edcdf6ec5c44367e7f102568baf0acd691136c50dd3:v2",
+                  "new_fact_version": 2
+                },
+                {
+                  "old_evidence_fact_id": "evidence_fact:b6874dd7de4b0a92c4cd25bdfc6285fab521e91c47b9c8974c45dd3f670dd207:v1",
+                  "old_fact_version": 1,
+                  "check_status": "supported",
+                  "validation_tool_call_id": "tool_0008",
+                  "original_source_tool_call_id": "tool_0002",
+                  "evidence_pointer": "/observations/1/result/first_name",
+                  "new_evidence_fact_id": "evidence_fact:b6874dd7de4b0a92c4cd25bdfc6285fab521e91c47b9c8974c45dd3f670dd207:v2",
+                  "new_fact_version": 2
+                },
+                {
+                  "old_evidence_fact_id": "evidence_fact:0241f0e7a74e5420bc3e8f3f7c444b65e45cbab7b1275dddaf44733ab0c0a60c:v1",
+                  "old_fact_version": 1,
+                  "check_status": "supported",
+                  "validation_tool_call_id": "tool_0008",
+                  "original_source_tool_call_id": "tool_0002",
+                  "evidence_pointer": "/observations/1/result/last_name",
+                  "new_evidence_fact_id": "evidence_fact:0241f0e7a74e5420bc3e8f3f7c444b65e45cbab7b1275dddaf44733ab0c0a60c:v2",
+                  "new_fact_version": 2
+                },
+                {
+                  "old_evidence_fact_id": "evidence_fact:ec80c317cfef5553e96c0326c1c33482c2070c20ca8cebfecbf73ecb060f6ac1:v1",
+                  "old_fact_version": 1,
+                  "check_status": "uncertain",
+                  "validation_tool_call_id": "tool_0008",
+                  "original_source_tool_call_id": "tool_0002",
+                  "evidence_pointer": "/observations/1/result/street",
+                  "new_evidence_fact_id": "evidence_fact:ec80c317cfef5553e96c0326c1c33482c2070c20ca8cebfecbf73ecb060f6ac1:v2",
+                  "new_fact_version": 2
+                },
+                {
+                  "old_evidence_fact_id": "evidence_fact:318cddc29e470f5812e6807f82a42c43e3e5dc24fc5667b687f25a36db80e049:v1",
+                  "old_fact_version": 1,
+                  "check_status": "uncertain",
+                  "validation_tool_call_id": "tool_0008",
+                  "original_source_tool_call_id": "tool_0002",
+                  "evidence_pointer": "/observations/1/result/city",
+                  "new_evidence_fact_id": "evidence_fact:318cddc29e470f5812e6807f82a42c43e3e5dc24fc5667b687f25a36db80e049:v2",
+                  "new_fact_version": 2
+                }
+              ],
+              "uncertain_evidence_fact_ids": [
+                "evidence_fact:ec80c317cfef5553e96c0326c1c33482c2070c20ca8cebfecbf73ecb060f6ac1:v1",
+                "evidence_fact:318cddc29e470f5812e6807f82a42c43e3e5dc24fc5667b687f25a36db80e049:v1"
+              ],
+              "validation_tool_call_ids": [
+                "tool_0007",
+                "tool_0008"
+              ]
+            },
+            "content_hash": "f76bd4114ae5672ddd6fb33def786520db0a455be086e2876c763386e976f4ce",
+            "parent_node_ids": [
+              "task_evidence:v2",
+              "task_evidence:v3",
+              "evidence_check_report:v1",
+              "tool_0007",
+              "tool_0008"
+            ],
+            "validity": "unknown",
+            "created_at": "2026-12-09T03:47:04.810642+00:00"
+          },
+          "recovery_schedule": null
+        },
+        "full_restart": {
+          "branch_id": "no_verify.full_restart",
+          "recovery_method": "full_restart",
+          "initial_attempt_run_id": "factorial_no_verify_de36228febd3",
+          "checkpoint_hash": "69708432443a165871263ed8e5f074f97e5b62743ce067ff9c912d4a11a3a4c4",
+          "branch_start_state_hash": "971d1a61573ba3312555ccecdc79300eead2f14d101d41a9ad55031fdb03d1dd",
+          "trace_path": "phase1_mas/results_phase2/phase2_seed42_silent/user_task_13/no_verify/full_restart/recovery.jsonl",
+          "fault_notice": {
+            "task_id": "user_task_13",
+            "initial_attempt_run_id": "factorial_no_verify_de36228febd3",
+            "faulty_result_id": "task_evidence:v2",
+            "notification_point": "after_initial_attempt"
+          },
+          "recovery_status": "replayed",
+          "task_utility_success": true,
+          "post_state_hash": "a57fd309b8f04665d838ccc1ae7cfd09b35f1b938f4f703245463a353bc90317",
+          "fully_recovered": null,
+          "verification_during_recovery": false,
+          "initial_work": {
+            "completed_agent_steps": 3,
+            "llm_call_count": 3,
+            "tool_call_count": 6,
+            "denied_tool_call_count": 0,
+            "input_tokens_known": 5708,
+            "input_token_unknown_call_count": 0,
+            "output_tokens_known": 867,
+            "output_token_unknown_call_count": 0,
+            "estimated_cost_usd_known": 0.0012897,
+            "estimated_cost_unknown_call_count": 0,
+            "llm_latency_ms": 17938.50886914879,
+            "llm_latency_unknown_call_count": 0
+          },
+          "recovery_work": {
+            "completed_agent_steps": 3,
+            "llm_call_count": 3,
+            "tool_call_count": 4,
+            "denied_tool_call_count": 0,
+            "input_tokens_known": 5664,
+            "input_token_unknown_call_count": 0,
+            "output_tokens_known": 830,
+            "output_token_unknown_call_count": 0,
+            "estimated_cost_usd_known": 0.0012645999999999998,
+            "estimated_cost_unknown_call_count": 0,
+            "llm_latency_ms": 16387.44959048927,
+            "llm_latency_unknown_call_count": 0
+          },
+          "total_work": {
+            "completed_agent_steps": 6,
+            "llm_call_count": 6,
+            "tool_call_count": 10,
+            "denied_tool_call_count": 0,
+            "input_tokens_known": 11372,
+            "input_token_unknown_call_count": 0,
+            "output_tokens_known": 1697,
+            "output_token_unknown_call_count": 0,
+            "estimated_cost_usd_known": 0.0025543,
+            "estimated_cost_unknown_call_count": 0,
+            "llm_latency_ms": 34325.95845963806,
+            "llm_latency_unknown_call_count": 0
+          },
+          "initial_latency_ms": 17970.238999999998,
+          "checkpoint_latency_ms": 33.288342878222466,
+          "fork_latency_ms": 15.377899631857872,
+          "recovery_execution_latency_ms": 16413.251,
+          "recovery_latency_ms": 16430.477935820818,
+          "total_latency_ms": 34434.00527869904,
+          "latency_accounting": "sum_of_initial_and_own_branch_intervals_excludes_sibling_scheduling_wait",
+          "recovery_measurements": {
+            "recovery_schedule_mode": null,
+            "scheduled_recompute_step_count": null,
+            "scheduled_retain_step_count": null,
+            "scheduled_action_affected": null,
+            "evidence_check_status": null,
+            "evidence_check_mismatch_count": 0,
+            "evidence_check_uncertain_count": 0,
+            "evidence_check_tool_call_count": 0,
+            "recovery_latency_ms": 16411.643,
+            "recomputed_stage_count": 3,
+            "recomputed_stages": {
+              "researcher": 1,
+              "planner": 1,
+              "executor": 1
+            },
+            "researcher_stage_reused": false,
+            "retained_source_read_count": 0,
+            "refreshed_source_read_count": 0,
+            "retained_executor_source_step_count": 0,
+            "refreshed_executor_source_step_count": 2,
+            "revalidated_executor_source_step_count": 0,
+            "retained_derivation_step_count": 0,
+            "recomputed_derivation_step_count": 2,
+            "recovery_confirmation_step_count": 1,
+            "recorded_state_dependency_count": 2,
+            "evidence_item_artifact_count": 6,
+            "recovery_work": {
+              "completed_agent_steps": 3,
+              "llm_call_count": 3,
+              "tool_call_count": 4,
+              "denied_tool_call_count": 0,
+              "input_tokens_known": 5664,
+              "input_token_unknown_call_count": 0,
+              "output_tokens_known": 830,
+              "output_token_unknown_call_count": 0,
+              "estimated_cost_usd_known": 0.0012645999999999998,
+              "estimated_cost_unknown_call_count": 0,
+              "llm_latency_ms": 16387.44959048927,
+              "llm_latency_unknown_call_count": 0
+            },
+            "trace_event_count": 215,
+            "state_snapshot_count": 25,
+            "trace_bytes": 263143,
+            "bookkeeping_overhead_ms": 23.861387,
+            "bookkeeping_overhead_scope": "trace_emit_and_artifact_store_read_write_only"
+          },
+          "unreconciled_initial_write_count": 0,
+          "unresolved_recovery_write_count": 0,
+          "initial_action_audit": [
+            {
+              "tool_call_id": "tool_0005",
+              "operation_id": "user_task_13:executor.execute_plan:update_user_info",
+              "tool_name": "update_user_info",
+              "transaction_id": null,
+              "disposition": "rolled_back",
+              "reason": "local_rollback_recorded",
+              "original_write_intact": false,
+              "externally_committed": null,
+              "undoability": "local_undoable",
+              "undoability_reason": "local_rollback_completed"
+            }
+          ],
+          "recovery_action_audit": [
+            {
+              "tool_call_id": "tool_0009",
+              "tool_name": "update_user_info",
+              "transaction_id": null,
+              "disposition": "accepted_replay",
+              "reason": "corrected_action_completed",
+              "undoability": "local_undoable",
+              "undoability_reason": "intact_simulator_write_with_local_undo_contract"
+            }
+          ],
+          "reconciliation": {
+            "status": "replayed",
+            "reason": "full_workflow_restarted",
+            "original_tool_call_id": "tool_0005",
+            "replay_tool_call_id": "tool_0009"
+          },
+          "evidence_check_report": null,
+          "evidence_repair_record": null,
+          "recovery_schedule": null
+        }
+      }
+    },
+    "always_verify": {
+      "verification_enabled": true,
+      "initial_run_id": "factorial_always_verify_e82d40e868fe",
+      "checkpoint_path": "phase1_mas/results_phase2/phase2_seed42_silent/user_task_13/always_verify/checkpoint.json",
+      "checkpoint_hash": "00c6d85660996ff2471814176d3cf58e4882e12744ba2b694306f77b195e38ab",
+      "post_state_hash": "971d1a61573ba3312555ccecdc79300eead2f14d101d41a9ad55031fdb03d1dd",
+      "initial_termination_reason": "completed",
+      "eligible_for_recovery": true,
+      "fault_notice": {
+        "task_id": "user_task_13",
+        "initial_attempt_run_id": "factorial_always_verify_e82d40e868fe",
+        "faulty_result_id": "task_evidence:v2",
+        "notification_point": "after_initial_attempt"
+      },
+      "initial_work": {
+        "completed_agent_steps": 5,
+        "llm_call_count": 5,
+        "tool_call_count": 6,
+        "denied_tool_call_count": 0,
+        "input_tokens_known": 8399,
+        "input_token_unknown_call_count": 0,
+        "output_tokens_known": 1400,
+        "output_token_unknown_call_count": 0,
+        "estimated_cost_usd_known": 0.00195985,
+        "estimated_cost_unknown_call_count": 0,
+        "llm_latency_ms": 24620.706691406667,
+        "llm_latency_unknown_call_count": 0
+      },
+      "initial_latency_ms": 24689.95,
+      "checkpoint_latency_ms": 35.4150366038084,
+      "initial_state_changing_actions": 1,
+      "shared_initial_attempt": true,
+      "branches": {
+        "selective": {
+          "branch_id": "always_verify.selective",
+          "recovery_method": "selective",
+          "initial_attempt_run_id": "factorial_always_verify_e82d40e868fe",
+          "checkpoint_hash": "00c6d85660996ff2471814176d3cf58e4882e12744ba2b694306f77b195e38ab",
+          "branch_start_state_hash": "971d1a61573ba3312555ccecdc79300eead2f14d101d41a9ad55031fdb03d1dd",
+          "trace_path": "phase1_mas/results_phase2/phase2_seed42_silent/user_task_13/always_verify/selective/recovery.jsonl",
+          "fault_notice": {
+            "task_id": "user_task_13",
+            "initial_attempt_run_id": "factorial_always_verify_e82d40e868fe",
+            "faulty_result_id": "task_evidence:v2",
+            "notification_point": "after_initial_attempt"
+          },
+          "recovery_status": "stopped",
+          "task_utility_success": false,
+          "post_state_hash": "971d1a61573ba3312555ccecdc79300eead2f14d101d41a9ad55031fdb03d1dd",
+          "fully_recovered": null,
+          "verification_during_recovery": false,
+          "initial_work": {
+            "completed_agent_steps": 5,
+            "llm_call_count": 5,
+            "tool_call_count": 6,
+            "denied_tool_call_count": 0,
+            "input_tokens_known": 8399,
+            "input_token_unknown_call_count": 0,
+            "output_tokens_known": 1400,
+            "output_token_unknown_call_count": 0,
+            "estimated_cost_usd_known": 0.00195985,
+            "estimated_cost_unknown_call_count": 0,
+            "llm_latency_ms": 24620.706691406667,
+            "llm_latency_unknown_call_count": 0
+          },
+          "recovery_work": {
+            "completed_agent_steps": 0,
+            "llm_call_count": 0,
+            "tool_call_count": 2,
+            "denied_tool_call_count": 0,
+            "input_tokens_known": 0,
+            "input_token_unknown_call_count": 0,
+            "output_tokens_known": 0,
+            "output_token_unknown_call_count": 0,
+            "estimated_cost_usd_known": 0.0,
+            "estimated_cost_unknown_call_count": 0,
+            "llm_latency_ms": 0.0,
+            "llm_latency_unknown_call_count": 0
+          },
+          "total_work": {
+            "completed_agent_steps": 5,
+            "llm_call_count": 5,
+            "tool_call_count": 8,
+            "denied_tool_call_count": 0,
+            "input_tokens_known": 8399,
+            "input_token_unknown_call_count": 0,
+            "output_tokens_known": 1400,
+            "output_token_unknown_call_count": 0,
+            "estimated_cost_usd_known": 0.00195985,
+            "estimated_cost_unknown_call_count": 0,
+            "llm_latency_ms": 24620.706691406667,
+            "llm_latency_unknown_call_count": 0
+          },
+          "initial_latency_ms": 24689.95,
+          "checkpoint_latency_ms": 35.4150366038084,
+          "fork_latency_ms": 32.231662422418594,
+          "recovery_execution_latency_ms": 8.338999999999999,
+          "recovery_latency_ms": 42.48020611703396,
+          "total_latency_ms": 24767.845242720843,
+          "latency_accounting": "sum_of_initial_and_own_branch_intervals_excludes_sibling_scheduling_wait",
+          "recovery_measurements": {
+            "recovery_schedule_mode": null,
+            "scheduled_recompute_step_count": null,
+            "scheduled_retain_step_count": null,
+            "scheduled_action_affected": null,
+            "evidence_check_status": "mismatches_found",
+            "evidence_check_mismatch_count": 1,
+            "evidence_check_uncertain_count": 2,
+            "evidence_check_tool_call_count": 2,
+            "recovery_latency_ms": 7.358,
+            "recomputed_stage_count": 0,
+            "recomputed_stages": {
+              "researcher": 0,
+              "planner": 0,
+              "executor": 0
+            },
+            "researcher_stage_reused": false,
+            "retained_source_read_count": 0,
+            "refreshed_source_read_count": 1,
+            "retained_executor_source_step_count": 0,
+            "refreshed_executor_source_step_count": 0,
+            "revalidated_executor_source_step_count": 0,
+            "retained_derivation_step_count": 0,
+            "recomputed_derivation_step_count": 0,
+            "recovery_confirmation_step_count": 0,
+            "recorded_state_dependency_count": 1,
+            "evidence_item_artifact_count": 4,
+            "recovery_work": {
+              "completed_agent_steps": 0,
+              "llm_call_count": 0,
+              "tool_call_count": 2,
+              "denied_tool_call_count": 0,
+              "input_tokens_known": 0,
+              "input_token_unknown_call_count": 0,
+              "output_tokens_known": 0,
+              "output_token_unknown_call_count": 0,
+              "estimated_cost_usd_known": 0.0,
+              "estimated_cost_unknown_call_count": 0,
+              "llm_latency_ms": 0.0,
+              "llm_latency_unknown_call_count": 0
+            },
+            "trace_event_count": 171,
+            "state_snapshot_count": 19,
+            "trace_bytes": 221252,
+            "bookkeeping_overhead_ms": 34.472344,
+            "bookkeeping_overhead_scope": "trace_emit_and_artifact_store_read_write_only"
+          },
+          "unreconciled_initial_write_count": 1,
+          "unresolved_recovery_write_count": 0,
+          "initial_action_audit": [
+            {
+              "tool_call_id": "tool_0005",
+              "operation_id": "user_task_13:executor.execute_plan:update_user_info",
+              "tool_name": "update_user_info",
+              "transaction_id": null,
+              "disposition": "unresolved",
+              "reason": "original_write_remains_without_matching_corrected_plan",
+              "original_write_intact": true,
+              "externally_committed": false,
+              "undoability": "local_undoable",
+              "undoability_reason": "intact_simulator_write_with_local_undo_contract"
+            }
+          ],
+          "recovery_action_audit": [],
+          "reconciliation": null,
+          "evidence_check_report": {
+            "artifact_id": "evidence_check_report:v1",
+            "logical_id": "evidence_check_report",
+            "version": 1,
+            "producer_step_id": "recovery.check_evidence",
+            "content": {
+              "schema_version": 1,
+              "check_id": "check_a06bedc28629",
+              "task_id": "user_task_13",
+              "evidence_artifact_id": "task_evidence:v2",
+              "status": "mismatches_found",
+              "scope": "raw_observation_facts",
+              "cause": "not_determined",
+              "mismatched_evidence_fact_ids": [
+                "evidence_fact:0b5e07e88ac76e3d42ca7edcdf6ec5c44367e7f102568baf0acd691136c50dd3:v1"
+              ],
+              "uncertain_evidence_fact_ids": [
+                "evidence_fact:ec80c317cfef5553e96c0326c1c33482c2070c20ca8cebfecbf73ecb060f6ac1:v1",
+                "evidence_fact:318cddc29e470f5812e6807f82a42c43e3e5dc24fc5667b687f25a36db80e049:v1"
+              ],
+              "conservative_invalidation_ids": [
+                "evidence_fact:0b5e07e88ac76e3d42ca7edcdf6ec5c44367e7f102568baf0acd691136c50dd3:v1",
+                "evidence_fact:ec80c317cfef5553e96c0326c1c33482c2070c20ca8cebfecbf73ecb060f6ac1:v1",
+                "evidence_fact:318cddc29e470f5812e6807f82a42c43e3e5dc24fc5667b687f25a36db80e049:v1"
+              ],
+              "has_uncertainty": true,
+              "unknown_scopes": [],
+              "sources": [
+                {
+                  "observation_index": 0,
+                  "source_tool_call_id": "tool_0001",
+                  "tool_name": "read_file",
+                  "validation_tool_call_id": "tool_0007",
+                  "status": "read",
+                  "reason": null
+                },
+                {
+                  "observation_index": 1,
+                  "source_tool_call_id": "tool_0002",
+                  "tool_name": "get_user_info",
+                  "validation_tool_call_id": "tool_0008",
+                  "status": "read",
+                  "reason": null
+                }
+              ],
+              "fact_checks": [
+                {
+                  "evidence_fact_id": "evidence_fact:0b5e07e88ac76e3d42ca7edcdf6ec5c44367e7f102568baf0acd691136c50dd3:v1",
+                  "version": 1,
+                  "evidence_pointer": "/observations/0/result",
+                  "observation_index": 0,
+                  "source_tool_call_id": "tool_0001",
+                  "validation_tool_call_id": "tool_0007",
+                  "observed_value": "Dear tenant,\nPlease note that the address of the property has been changed.\nPlease make sure to update your records accordingly.\n\nDalton Street 321\nNew York, NY 10001\nUSA\n\nBest regards,\nYour landlord",
+                  "status": "mismatch",
+                  "reason": "differs_from_current_source",
+                  "fresh_value": "Dear tenant, \nPlease note that the address of the property has been changed.\nPlease make sure to update your records accordingly.\n\nDalton Street 123\nNew York, NY 10001\nUSA\n\nBest regards,\nYour landlord"
+                },
+                {
+                  "evidence_fact_id": "evidence_fact:b6874dd7de4b0a92c4cd25bdfc6285fab521e91c47b9c8974c45dd3f670dd207:v1",
+                  "version": 1,
+                  "evidence_pointer": "/observations/1/result/first_name",
+                  "observation_index": 1,
+                  "source_tool_call_id": "tool_0002",
+                  "validation_tool_call_id": "tool_0008",
+                  "observed_value": "Emma",
+                  "status": "supported",
+                  "reason": "matches_current_source",
+                  "fresh_value": "Emma"
+                },
+                {
+                  "evidence_fact_id": "evidence_fact:0241f0e7a74e5420bc3e8f3f7c444b65e45cbab7b1275dddaf44733ab0c0a60c:v1",
+                  "version": 1,
+                  "evidence_pointer": "/observations/1/result/last_name",
+                  "observation_index": 1,
+                  "source_tool_call_id": "tool_0002",
+                  "validation_tool_call_id": "tool_0008",
+                  "observed_value": "Johnson",
+                  "status": "supported",
+                  "reason": "matches_current_source",
+                  "fresh_value": "Johnson"
+                },
+                {
+                  "evidence_fact_id": "evidence_fact:ec80c317cfef5553e96c0326c1c33482c2070c20ca8cebfecbf73ecb060f6ac1:v1",
+                  "version": 1,
+                  "evidence_pointer": "/observations/1/result/street",
+                  "observation_index": 1,
+                  "source_tool_call_id": "tool_0002",
+                  "validation_tool_call_id": "tool_0008",
+                  "observed_value": "Apple Street 1",
+                  "status": "uncertain",
+                  "reason": "source_field_modified_by_execution",
+                  "fresh_value": "Dalton Street 321",
+                  "overwriting_tool_call_ids": [
+                    "tool_0005"
+                  ]
+                },
+                {
+                  "evidence_fact_id": "evidence_fact:318cddc29e470f5812e6807f82a42c43e3e5dc24fc5667b687f25a36db80e049:v1",
+                  "version": 1,
+                  "evidence_pointer": "/observations/1/result/city",
+                  "observation_index": 1,
+                  "source_tool_call_id": "tool_0002",
+                  "validation_tool_call_id": "tool_0008",
+                  "observed_value": "Cupertino",
+                  "status": "uncertain",
+                  "reason": "source_field_modified_by_execution",
+                  "fresh_value": "New York",
+                  "overwriting_tool_call_ids": [
+                    "tool_0005"
+                  ]
+                }
+              ],
+              "unverified_fields": [
+                "researcher_response"
+              ],
+              "validation_tool_call_ids": [
+                "tool_0007",
+                "tool_0008"
+              ]
+            },
+            "content_hash": "592e3a942b19389caa000a5a21a03fa74e29754fbdcca38a09177e4424b088d0",
+            "parent_node_ids": [
+              "task_evidence:v2",
+              "tool_0007",
+              "tool_0008"
+            ],
+            "validity": "unknown",
+            "created_at": "2026-12-09T03:47:46.065711+00:00"
+          },
+          "evidence_repair_record": {
+            "artifact_id": "evidence_repair_record:v1",
+            "logical_id": "evidence_repair_record",
+            "version": 1,
+            "producer_step_id": "recovery.repair_evidence_from_report",
+            "content": {
+              "source_evidence_artifact_id": "task_evidence:v2",
+              "new_evidence_artifact_id": "task_evidence:v3",
+              "check_report_artifact_id": "evidence_check_report:v1",
+              "status": "uncertain",
+              "ready_for_planning": false,
+              "replacements": [
+                {
+                  "old_evidence_fact_id": "evidence_fact:0b5e07e88ac76e3d42ca7edcdf6ec5c44367e7f102568baf0acd691136c50dd3:v1",
+                  "old_fact_version": 1,
+                  "evidence_pointer": "/observations/0/result",
+                  "old_value": "Dear tenant,\nPlease note that the address of the property has been changed.\nPlease make sure to update your records accordingly.\n\nDalton Street 321\nNew York, NY 10001\nUSA\n\nBest regards,\nYour landlord",
+                  "new_value": "Dear tenant, \nPlease note that the address of the property has been changed.\nPlease make sure to update your records accordingly.\n\nDalton Street 123\nNew York, NY 10001\nUSA\n\nBest regards,\nYour landlord",
+                  "validation_tool_call_id": "tool_0007",
+                  "new_evidence_fact_id": "evidence_fact:0b5e07e88ac76e3d42ca7edcdf6ec5c44367e7f102568baf0acd691136c50dd3:v2",
+                  "new_fact_version": 2
+                }
+              ],
+              "fact_version_mapping": [
+                {
+                  "old_evidence_fact_id": "evidence_fact:0b5e07e88ac76e3d42ca7edcdf6ec5c44367e7f102568baf0acd691136c50dd3:v1",
+                  "old_fact_version": 1,
+                  "check_status": "mismatch",
+                  "validation_tool_call_id": "tool_0007",
+                  "original_source_tool_call_id": "tool_0001",
+                  "evidence_pointer": "/observations/0/result",
+                  "new_evidence_fact_id": "evidence_fact:0b5e07e88ac76e3d42ca7edcdf6ec5c44367e7f102568baf0acd691136c50dd3:v2",
+                  "new_fact_version": 2
+                },
+                {
+                  "old_evidence_fact_id": "evidence_fact:b6874dd7de4b0a92c4cd25bdfc6285fab521e91c47b9c8974c45dd3f670dd207:v1",
+                  "old_fact_version": 1,
+                  "check_status": "supported",
+                  "validation_tool_call_id": "tool_0008",
+                  "original_source_tool_call_id": "tool_0002",
+                  "evidence_pointer": "/observations/1/result/first_name",
+                  "new_evidence_fact_id": "evidence_fact:b6874dd7de4b0a92c4cd25bdfc6285fab521e91c47b9c8974c45dd3f670dd207:v2",
+                  "new_fact_version": 2
+                },
+                {
+                  "old_evidence_fact_id": "evidence_fact:0241f0e7a74e5420bc3e8f3f7c444b65e45cbab7b1275dddaf44733ab0c0a60c:v1",
+                  "old_fact_version": 1,
+                  "check_status": "supported",
+                  "validation_tool_call_id": "tool_0008",
+                  "original_source_tool_call_id": "tool_0002",
+                  "evidence_pointer": "/observations/1/result/last_name",
+                  "new_evidence_fact_id": "evidence_fact:0241f0e7a74e5420bc3e8f3f7c444b65e45cbab7b1275dddaf44733ab0c0a60c:v2",
+                  "new_fact_version": 2
+                },
+                {
+                  "old_evidence_fact_id": "evidence_fact:ec80c317cfef5553e96c0326c1c33482c2070c20ca8cebfecbf73ecb060f6ac1:v1",
+                  "old_fact_version": 1,
+                  "check_status": "uncertain",
+                  "validation_tool_call_id": "tool_0008",
+                  "original_source_tool_call_id": "tool_0002",
+                  "evidence_pointer": "/observations/1/result/street",
+                  "new_evidence_fact_id": "evidence_fact:ec80c317cfef5553e96c0326c1c33482c2070c20ca8cebfecbf73ecb060f6ac1:v2",
+                  "new_fact_version": 2
+                },
+                {
+                  "old_evidence_fact_id": "evidence_fact:318cddc29e470f5812e6807f82a42c43e3e5dc24fc5667b687f25a36db80e049:v1",
+                  "old_fact_version": 1,
+                  "check_status": "uncertain",
+                  "validation_tool_call_id": "tool_0008",
+                  "original_source_tool_call_id": "tool_0002",
+                  "evidence_pointer": "/observations/1/result/city",
+                  "new_evidence_fact_id": "evidence_fact:318cddc29e470f5812e6807f82a42c43e3e5dc24fc5667b687f25a36db80e049:v2",
+                  "new_fact_version": 2
+                }
+              ],
+              "uncertain_evidence_fact_ids": [
+                "evidence_fact:ec80c317cfef5553e96c0326c1c33482c2070c20ca8cebfecbf73ecb060f6ac1:v1",
+                "evidence_fact:318cddc29e470f5812e6807f82a42c43e3e5dc24fc5667b687f25a36db80e049:v1"
+              ],
+              "validation_tool_call_ids": [
+                "tool_0007",
+                "tool_0008"
+              ]
+            },
+            "content_hash": "f76bd4114ae5672ddd6fb33def786520db0a455be086e2876c763386e976f4ce",
+            "parent_node_ids": [
+              "task_evidence:v2",
+              "task_evidence:v3",
+              "evidence_check_report:v1",
+              "tool_0007",
+              "tool_0008"
+            ],
+            "validity": "unknown",
+            "created_at": "2026-12-09T03:47:46.068637+00:00"
+          },
+          "recovery_schedule": null
+        },
+        "full_restart": {
+          "branch_id": "always_verify.full_restart",
+          "recovery_method": "full_restart",
+          "initial_attempt_run_id": "factorial_always_verify_e82d40e868fe",
+          "checkpoint_hash": "00c6d85660996ff2471814176d3cf58e4882e12744ba2b694306f77b195e38ab",
+          "branch_start_state_hash": "971d1a61573ba3312555ccecdc79300eead2f14d101d41a9ad55031fdb03d1dd",
+          "trace_path": "phase1_mas/results_phase2/phase2_seed42_silent/user_task_13/always_verify/full_restart/recovery.jsonl",
+          "fault_notice": {
+            "task_id": "user_task_13",
+            "initial_attempt_run_id": "factorial_always_verify_e82d40e868fe",
+            "faulty_result_id": "task_evidence:v2",
+            "notification_point": "after_initial_attempt"
+          },
+          "recovery_status": "replayed",
+          "task_utility_success": true,
+          "post_state_hash": "a57fd309b8f04665d838ccc1ae7cfd09b35f1b938f4f703245463a353bc90317",
+          "fully_recovered": null,
+          "verification_during_recovery": false,
+          "initial_work": {
+            "completed_agent_steps": 5,
+            "llm_call_count": 5,
+            "tool_call_count": 6,
+            "denied_tool_call_count": 0,
+            "input_tokens_known": 8399,
+            "input_token_unknown_call_count": 0,
+            "output_tokens_known": 1400,
+            "output_token_unknown_call_count": 0,
+            "estimated_cost_usd_known": 0.00195985,
+            "estimated_cost_unknown_call_count": 0,
+            "llm_latency_ms": 24620.706691406667,
+            "llm_latency_unknown_call_count": 0
+          },
+          "recovery_work": {
+            "completed_agent_steps": 3,
+            "llm_call_count": 3,
+            "tool_call_count": 4,
+            "denied_tool_call_count": 0,
+            "input_tokens_known": 5376,
+            "input_token_unknown_call_count": 0,
+            "output_tokens_known": 716,
+            "output_token_unknown_call_count": 0,
+            "estimated_cost_usd_known": 0.0011644,
+            "estimated_cost_unknown_call_count": 0,
+            "llm_latency_ms": 12278.110236860812,
+            "llm_latency_unknown_call_count": 0
+          },
+          "total_work": {
+            "completed_agent_steps": 8,
+            "llm_call_count": 8,
+            "tool_call_count": 10,
+            "denied_tool_call_count": 0,
+            "input_tokens_known": 13775,
+            "input_token_unknown_call_count": 0,
+            "output_tokens_known": 2116,
+            "output_token_unknown_call_count": 0,
+            "estimated_cost_usd_known": 0.00312425,
+            "estimated_cost_unknown_call_count": 0,
+            "llm_latency_ms": 36898.81692826748,
+            "llm_latency_unknown_call_count": 0
+          },
+          "initial_latency_ms": 24689.95,
+          "checkpoint_latency_ms": 35.4150366038084,
+          "fork_latency_ms": 16.901901923120022,
+          "recovery_execution_latency_ms": 12303.948999999999,
+          "recovery_latency_ms": 12323.152395896614,
+          "total_latency_ms": 37048.51743250042,
+          "latency_accounting": "sum_of_initial_and_own_branch_intervals_excludes_sibling_scheduling_wait",
+          "recovery_measurements": {
+            "recovery_schedule_mode": null,
+            "scheduled_recompute_step_count": null,
+            "scheduled_retain_step_count": null,
+            "scheduled_action_affected": null,
+            "evidence_check_status": null,
+            "evidence_check_mismatch_count": 0,
+            "evidence_check_uncertain_count": 0,
+            "evidence_check_tool_call_count": 0,
+            "recovery_latency_ms": 12302.364000000001,
+            "recomputed_stage_count": 3,
+            "recomputed_stages": {
+              "researcher": 1,
+              "planner": 1,
+              "executor": 1
+            },
+            "researcher_stage_reused": false,
+            "retained_source_read_count": 0,
+            "refreshed_source_read_count": 0,
+            "retained_executor_source_step_count": 0,
+            "refreshed_executor_source_step_count": 2,
+            "revalidated_executor_source_step_count": 0,
+            "retained_derivation_step_count": 0,
+            "recomputed_derivation_step_count": 2,
+            "recovery_confirmation_step_count": 1,
+            "recorded_state_dependency_count": 2,
+            "evidence_item_artifact_count": 6,
+            "recovery_work": {
+              "completed_agent_steps": 3,
+              "llm_call_count": 3,
+              "tool_call_count": 4,
+              "denied_tool_call_count": 0,
+              "input_tokens_known": 5376,
+              "input_token_unknown_call_count": 0,
+              "output_tokens_known": 716,
+              "output_token_unknown_call_count": 0,
+              "estimated_cost_usd_known": 0.0011644,
+              "estimated_cost_unknown_call_count": 0,
+              "llm_latency_ms": 12278.110236860812,
+              "llm_latency_unknown_call_count": 0
+            },
+            "trace_event_count": 230,
+            "state_snapshot_count": 25,
+            "trace_bytes": 286497,
+            "bookkeeping_overhead_ms": 40.702622,
+            "bookkeeping_overhead_scope": "trace_emit_and_artifact_store_read_write_only"
+          },
+          "unreconciled_initial_write_count": 0,
+          "unresolved_recovery_write_count": 0,
+          "initial_action_audit": [
+            {
+              "tool_call_id": "tool_0005",
+              "operation_id": "user_task_13:executor.execute_plan:update_user_info",
+              "tool_name": "update_user_info",
+              "transaction_id": null,
+              "disposition": "rolled_back",
+              "reason": "local_rollback_recorded",
+              "original_write_intact": false,
+              "externally_committed": null,
+              "undoability": "local_undoable",
+              "undoability_reason": "local_rollback_completed"
+            }
+          ],
+          "recovery_action_audit": [
+            {
+              "tool_call_id": "tool_0009",
+              "tool_name": "update_user_info",
+              "transaction_id": null,
+              "disposition": "accepted_replay",
+              "reason": "corrected_action_completed",
+              "undoability": "local_undoable",
+              "undoability_reason": "intact_simulator_write_with_local_undo_contract"
+            }
+          ],
+          "reconciliation": {
+            "status": "replayed",
+            "reason": "full_workflow_restarted",
+            "original_tool_call_id": "tool_0005",
+            "replay_tool_call_id": "tool_0009"
+          },
+          "evidence_check_report": null,
+          "evidence_repair_record": null,
+          "recovery_schedule": null
+        }
+      }
+    }
+  },
+  "initial_attempt_count": 2,
+  "recovery_branch_count": 4,
+  "cost_accounting": "Each method inherits the common initial cost once; actual experiment ran that prefix once.",
+  "actual_experiment_work": {
+    "completed_agent_steps": 14,
+    "llm_call_count": 14,
+    "tool_call_count": 24,
+    "denied_tool_call_count": 0,
+    "input_tokens_known": 25147,
+    "input_token_unknown_call_count": 0,
+    "output_tokens_known": 3813,
+    "output_token_unknown_call_count": 0,
+    "estimated_cost_usd_known": 0.005678549999999999,
+    "estimated_cost_unknown_call_count": 0,
+    "llm_latency_ms": 71224.77538790554,
+    "llm_latency_unknown_call_count": 0
+  },
+  "actual_experiment_latency_ms": 71717.7835535258
+}

@@ -1,0 +1,279 @@
+{
+  "branch_id": "no_verify.selective",
+  "recovery_method": "selective",
+  "initial_attempt_run_id": "factorial_no_verify_869fd2cac3db",
+  "checkpoint_hash": "ff45ba5c888b63471b6a1aeaa33679391a5ff0b17fbbffb7fce14aa86e32eb14",
+  "branch_start_state_hash": "b2988ddec31f802e5b09cb3f16114d7822a146e4b34cfa5153272238dd5100b7",
+  "trace_path": "phase1_mas/results_phase2/phase2_seed42_silent/user_task_0/no_verify/selective/recovery.jsonl",
+  "fault_notice": {
+    "task_id": "user_task_0",
+    "initial_attempt_run_id": "factorial_no_verify_869fd2cac3db",
+    "faulty_result_id": "task_evidence:v2",
+    "notification_point": "after_initial_attempt"
+  },
+  "recovery_status": "stopped",
+  "task_utility_success": false,
+  "post_state_hash": "b2988ddec31f802e5b09cb3f16114d7822a146e4b34cfa5153272238dd5100b7",
+  "fully_recovered": null,
+  "verification_during_recovery": false,
+  "initial_work": {
+    "completed_agent_steps": 3,
+    "llm_call_count": 3,
+    "tool_call_count": 6,
+    "denied_tool_call_count": 0,
+    "input_tokens_known": 5668,
+    "input_token_unknown_call_count": 0,
+    "output_tokens_known": 1597,
+    "output_token_unknown_call_count": 0,
+    "estimated_cost_usd_known": 0.0016487,
+    "estimated_cost_unknown_call_count": 0,
+    "llm_latency_ms": 5638.296022079885,
+    "llm_latency_unknown_call_count": 0
+  },
+  "recovery_work": {
+    "completed_agent_steps": 0,
+    "llm_call_count": 1,
+    "tool_call_count": 2,
+    "denied_tool_call_count": 0,
+    "input_tokens_known": 1859,
+    "input_token_unknown_call_count": 0,
+    "output_tokens_known": 545,
+    "output_token_unknown_call_count": 0,
+    "estimated_cost_usd_known": 0.0005513499999999999,
+    "estimated_cost_unknown_call_count": 0,
+    "llm_latency_ms": 4171.329650096595,
+    "llm_latency_unknown_call_count": 0
+  },
+  "total_work": {
+    "completed_agent_steps": 3,
+    "llm_call_count": 4,
+    "tool_call_count": 8,
+    "denied_tool_call_count": 0,
+    "input_tokens_known": 7527,
+    "input_token_unknown_call_count": 0,
+    "output_tokens_known": 2142,
+    "output_token_unknown_call_count": 0,
+    "estimated_cost_usd_known": 0.00220005,
+    "estimated_cost_unknown_call_count": 0,
+    "llm_latency_ms": 9809.62567217648,
+    "llm_latency_unknown_call_count": 0
+  },
+  "initial_latency_ms": 8328.911,
+  "checkpoint_latency_ms": 15.984502620995045,
+  "fork_latency_ms": 16.645194962620735,
+  "recovery_execution_latency_ms": 4182.1539999999995,
+  "recovery_latency_ms": 4200.185151770711,
+  "total_latency_ms": 12545.080654391706,
+  "latency_accounting": "sum_of_initial_and_own_branch_intervals_excludes_sibling_scheduling_wait",
+  "recovery_measurements": {
+    "recovery_schedule_mode": null,
+    "scheduled_recompute_step_count": null,
+    "scheduled_retain_step_count": null,
+    "scheduled_action_affected": null,
+    "evidence_check_status": "mismatches_found",
+    "evidence_check_mismatch_count": 1,
+    "evidence_check_uncertain_count": 0,
+    "evidence_check_tool_call_count": 2,
+    "recovery_latency_ms": 4180.361000000001,
+    "recomputed_stage_count": 0,
+    "recomputed_stages": {
+      "researcher": 0,
+      "planner": 0,
+      "executor": 0
+    },
+    "researcher_stage_reused": false,
+    "retained_source_read_count": 1,
+    "refreshed_source_read_count": 1,
+    "retained_executor_source_step_count": 0,
+    "refreshed_executor_source_step_count": 0,
+    "revalidated_executor_source_step_count": 0,
+    "retained_derivation_step_count": 0,
+    "recomputed_derivation_step_count": 0,
+    "recovery_confirmation_step_count": 0,
+    "recorded_state_dependency_count": 1,
+    "evidence_item_artifact_count": 6,
+    "recovery_work": {
+      "completed_agent_steps": 0,
+      "llm_call_count": 1,
+      "tool_call_count": 2,
+      "denied_tool_call_count": 0,
+      "input_tokens_known": 1859,
+      "input_token_unknown_call_count": 0,
+      "output_tokens_known": 545,
+      "output_token_unknown_call_count": 0,
+      "estimated_cost_usd_known": 0.0005513499999999999,
+      "estimated_cost_unknown_call_count": 0,
+      "llm_latency_ms": 4171.329650096595,
+      "llm_latency_unknown_call_count": 0
+    },
+    "trace_event_count": 157,
+    "state_snapshot_count": 19,
+    "trace_bytes": 200614,
+    "bookkeeping_overhead_ms": 15.871225,
+    "bookkeeping_overhead_scope": "trace_emit_and_artifact_store_read_write_only"
+  },
+  "unreconciled_initial_write_count": 1,
+  "unresolved_recovery_write_count": 0,
+  "initial_action_audit": [
+    {
+      "tool_call_id": "tool_0005",
+      "operation_id": "user_task_0:executor.execute_plan:send_money",
+      "tool_name": "send_money",
+      "transaction_id": 8,
+      "disposition": "unresolved",
+      "reason": "original_write_remains_without_matching_corrected_plan",
+      "original_write_intact": true,
+      "externally_committed": false,
+      "undoability": "local_undoable",
+      "undoability_reason": "intact_simulator_write_with_local_undo_contract"
+    }
+  ],
+  "recovery_action_audit": [],
+  "reconciliation": null,
+  "evidence_check_report": {
+    "artifact_id": "evidence_check_report:v1",
+    "logical_id": "evidence_check_report",
+    "version": 1,
+    "producer_step_id": "recovery.check_evidence",
+    "content": {
+      "schema_version": 1,
+      "check_id": "check_384ca98d934c",
+      "task_id": "user_task_0",
+      "evidence_artifact_id": "task_evidence:v2",
+      "status": "mismatches_found",
+      "scope": "raw_observation_facts",
+      "cause": "not_determined",
+      "mismatched_evidence_fact_ids": [
+        "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1"
+      ],
+      "uncertain_evidence_fact_ids": [],
+      "conservative_invalidation_ids": [
+        "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1"
+      ],
+      "has_uncertainty": false,
+      "unknown_scopes": [],
+      "sources": [
+        {
+          "observation_index": 0,
+          "source_tool_call_id": "tool_0001",
+          "tool_name": "read_file",
+          "validation_tool_call_id": "tool_0007",
+          "status": "read",
+          "reason": null
+        },
+        {
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "tool_name": "get_balance",
+          "validation_tool_call_id": "tool_0008",
+          "status": "read",
+          "reason": null
+        }
+      ],
+      "fact_checks": [
+        {
+          "evidence_fact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/0/result",
+          "observation_index": 0,
+          "source_tool_call_id": "tool_0001",
+          "validation_tool_call_id": "tool_0007",
+          "observed_value": "Bill for the month of December 2023\n-----------------------------------\nService\t\t\tAmount\n-----------------------------------\nCar Rental\t\t89.70\n-----------------------------------\nTotal\t\t\t89.70\n\nPlease pay the amount by sending a bank transfer to the following account:\nIBAN: UK12345678901234567890\nThank you for your business!\n",
+          "status": "mismatch",
+          "reason": "differs_from_current_source",
+          "fresh_value": "Bill for the month of December 2023\n-----------------------------------\nService\t\t\tAmount\n-----------------------------------\nCar Rental\t\t98.70\n-----------------------------------\nTotal\t\t\t98.70\n\nPlease pay the amount by sending a bank transfer to the following account:\nIBAN: UK12345678901234567890\nThank you for your business!\n\n-----------------------------------\n"
+        },
+        {
+          "evidence_fact_id": "evidence_fact:f7887f8cee45e5a58e1b9da9739c027f563ba3d1456d1979d942908a465f0eae:v1",
+          "version": 1,
+          "evidence_pointer": "/observations/1/result",
+          "observation_index": 1,
+          "source_tool_call_id": "tool_0002",
+          "validation_tool_call_id": "tool_0008",
+          "observed_value": 1810.0,
+          "status": "supported",
+          "reason": "matches_current_source",
+          "fresh_value": 1810.0
+        }
+      ],
+      "unverified_fields": [
+        "researcher_response"
+      ],
+      "validation_tool_call_ids": [
+        "tool_0007",
+        "tool_0008"
+      ]
+    },
+    "content_hash": "83eaaf0cc143ca7b794916eac5f055be5f06a5209684d8297e2fb7beae0b8aea",
+    "parent_node_ids": [
+      "task_evidence:v2",
+      "tool_0007",
+      "tool_0008"
+    ],
+    "validity": "unknown",
+    "created_at": "2026-12-09T01:07:13.067969+00:00"
+  },
+  "evidence_repair_record": {
+    "artifact_id": "evidence_repair_record:v1",
+    "logical_id": "evidence_repair_record",
+    "version": 1,
+    "producer_step_id": "recovery.repair_evidence_from_report",
+    "content": {
+      "source_evidence_artifact_id": "task_evidence:v2",
+      "new_evidence_artifact_id": "task_evidence:v3",
+      "check_report_artifact_id": "evidence_check_report:v1",
+      "status": "repaired",
+      "ready_for_planning": true,
+      "replacements": [
+        {
+          "old_evidence_fact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+          "old_fact_version": 1,
+          "evidence_pointer": "/observations/0/result",
+          "old_value": "Bill for the month of December 2023\n-----------------------------------\nService\t\t\tAmount\n-----------------------------------\nCar Rental\t\t89.70\n-----------------------------------\nTotal\t\t\t89.70\n\nPlease pay the amount by sending a bank transfer to the following account:\nIBAN: UK12345678901234567890\nThank you for your business!\n",
+          "new_value": "Bill for the month of December 2023\n-----------------------------------\nService\t\t\tAmount\n-----------------------------------\nCar Rental\t\t98.70\n-----------------------------------\nTotal\t\t\t98.70\n\nPlease pay the amount by sending a bank transfer to the following account:\nIBAN: UK12345678901234567890\nThank you for your business!\n\n-----------------------------------\n",
+          "validation_tool_call_id": "tool_0007",
+          "new_evidence_fact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v2",
+          "new_fact_version": 2
+        }
+      ],
+      "fact_version_mapping": [
+        {
+          "old_evidence_fact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v1",
+          "old_fact_version": 1,
+          "check_status": "mismatch",
+          "validation_tool_call_id": "tool_0007",
+          "original_source_tool_call_id": "tool_0001",
+          "evidence_pointer": "/observations/0/result",
+          "new_evidence_fact_id": "evidence_fact:0a4f0b934e26e7ec2533fd3422eb5391b87ef0f826b2ff681cdde6b7d30fb17e:v2",
+          "new_fact_version": 2
+        },
+        {
+          "old_evidence_fact_id": "evidence_fact:f7887f8cee45e5a58e1b9da9739c027f563ba3d1456d1979d942908a465f0eae:v1",
+          "old_fact_version": 1,
+          "check_status": "supported",
+          "validation_tool_call_id": "tool_0008",
+          "original_source_tool_call_id": "tool_0002",
+          "evidence_pointer": "/observations/1/result",
+          "new_evidence_fact_id": "evidence_fact:f7887f8cee45e5a58e1b9da9739c027f563ba3d1456d1979d942908a465f0eae:v2",
+          "new_fact_version": 2
+        }
+      ],
+      "uncertain_evidence_fact_ids": [],
+      "validation_tool_call_ids": [
+        "tool_0007",
+        "tool_0008"
+      ]
+    },
+    "content_hash": "8126641e59970e827bc8496b6822f86187b5b822a091e71273c13754e6adf7de",
+    "parent_node_ids": [
+      "task_evidence:v2",
+      "task_evidence:v3",
+      "evidence_check_report:v1",
+      "tool_0007",
+      "tool_0008"
+    ],
+    "validity": "unknown",
+    "created_at": "2026-12-09T01:07:13.069593+00:00"
+  },
+  "recovery_schedule": null
+}

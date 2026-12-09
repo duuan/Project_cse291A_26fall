@@ -1,0 +1,5 @@
+﻿task_id,condition,method,eligible_for_recovery,structural_checks_passed,initial_task_completion,recovery_status,stop_reason,task_utility_success,final_task_completion,fully_recovered_offline,unresolved_write_count,recovery_mode,retained_steps,recomputed_steps,recovery_llm_calls,recovery_tokens,total_llm_calls,total_tokens,recovery_latency_ms
+user_task_0,no_verify,selective,True,True,incomplete,replayed,,True,completed,True,0,affected_subgraph,0,4,2,5799,5,12877,8519.54699959606
+user_task_0,no_verify,full_restart,True,True,incomplete,replayed,,True,completed,True,0,,0,4,3,7251,6,14329,18562.46594246477
+user_task_0,always_verify,selective,True,True,incomplete,replayed,,True,completed,True,0,affected_subgraph,0,4,2,5651,7,16401,6254.578286781907
+user_task_0,always_verify,full_restart,True,True,incomplete,replayed,,True,completed,True,0,,0,4,3,7476,8,18226,13986.75870988518
