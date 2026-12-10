@@ -17,19 +17,19 @@ Once the faulty artifact version is identified, recovery re-reads its sources, r
 | [`AgentDojo/agentdojo/`](AgentDojo/agentdojo/) | Banking task definitions, tools, state, and task predicates. |
 | [`phase1_mas/src/phase1_mas/`](phase1_mas/src/phase1_mas/) | Workflow, fault injection, verification, dependency tracking, recovery, metrics, and audits. |
 | [`phase1_mas/tests/`](phase1_mas/tests/) | Offline tests. |
-| [`phase1_mas/phase1_results_248_seed42/`](phase1_mas/phase1_results_248_seed42/) | Original Phase 1 clean, matched-fault, restart, and verification results. |
+| [`phase1_mas/phase1_results_248_seed42/`](phase1_mas/phase1_results_248_seed42/) | Clean runs and matched-fault, restart, and verification results. |
 | [`phase1_mas/results/phase1_always_verify_seed42/`](phase1_mas/results/phase1_always_verify_seed42/) and [`05_clean_always_verify_seed42/`](phase1_mas/results/05_clean_always_verify_seed42/) | Final faulty and clean Always Verify runs. |
-| [`phase1_mas/results/unauthorized_actions_offline_seed42/`](phase1_mas/results/unauthorized_actions_offline_seed42/) | Phase 1 offline authorization verdicts. |
-| [`phase1_mas/results_phase2/phase2_seed42_silent/`](phase1_mas/results_phase2/phase2_seed42_silent/) | Phase 2 main experiment: initial traces, checkpoints, four recovery branches per task, and per-branch results. |
-| [`phase1_mas/results_phase2/phase2_seed42_silent_audit/`](phase1_mas/results_phase2/phase2_seed42_silent_audit/) | Offline Phase 2 audit in `audit.json` and `branches.csv`. |
+| [`phase1_mas/results/unauthorized_actions_offline_seed42/`](phase1_mas/results/unauthorized_actions_offline_seed42/) | Offline authorization verdicts. |
+| [`phase1_mas/results_phase2/phase2_seed42_silent/`](phase1_mas/results_phase2/phase2_seed42_silent/) | Main recovery experiment: initial traces, checkpoints, four recovery branches per task, and per-branch results. |
+| [`phase1_mas/results_phase2/phase2_seed42_silent_audit/`](phase1_mas/results_phase2/phase2_seed42_silent_audit/) | Offline recovery audit in `audit.json` and `branches.csv`. |
 
-Focused Phase 2 cases cover [early versus late faults](phase1_mas/results/phase2_stage_semantic_match_seed42_analysis/stage_comparison.json), [write-then-read shared state](phase1_mas/results/phase2_shared_state_live_seed42_final_audit/shared_state_audit.json), an [assumed externally committed transfer](phase1_mas/results/phase2_shared_state_live_seed42_committed_final_audit/shared_state_audit.json), and a [changed-source check](phase1_mas/results/phase2_scripted_late_write_and_source_changed_seed50/summary.json). [Tracking measurements](phase1_mas/results/phase2_tracking_overhead_seed42/tracking_overhead.json) cover instrumented bookkeeping, not a tracking-on/off comparison. These cases are separate from the eight-task main experiment.
+Focused cases cover [early versus late faults](phase1_mas/results/phase2_stage_semantic_match_seed42_analysis/stage_comparison.json), [write-then-read shared state](phase1_mas/results/phase2_shared_state_live_seed42_final_audit/shared_state_audit.json), an [assumed externally committed transfer](phase1_mas/results/phase2_shared_state_live_seed42_committed_final_audit/shared_state_audit.json), and a [changed-source check](phase1_mas/results/phase2_scripted_late_write_and_source_changed_seed50/summary.json). [Tracking measurements](phase1_mas/results/phase2_tracking_overhead_seed42/tracking_overhead.json) cover instrumented bookkeeping, not a tracking-on/off comparison. These cases are separate from the eight-task main experiment.
 
 ## Results
 
-Phase 1: the clean pilot passed **8/8** tasks; the matched clean runs passed **44/48**. Unprotected faulty runs passed **19/48**, full restart's clean retries passed **44/48**, and faulty Always Verify rejected **40/48**. The final clean Always Verify run correctly completed **6/8** tasks. See the saved Phase 1 results for each metric's denominator and cost.
+In the clean and fault-propagation experiments, the clean pilot passed **8/8** tasks and the matched clean runs passed **44/48**. Unprotected faulty runs passed **19/48**, full restart's clean retries passed **44/48**, and faulty Always Verify rejected **40/48**. The final clean Always Verify run correctly completed **6/8** tasks. The saved results give each metric's denominator and cost.
 
-Phase 2 uses eight **silent incorrect-evidence faults** at the Researcher handoff. Each task has two initial attempts (verification off/on); each post-attempt checkpoint forks into selective-recovery and full-restart branches: 16 initial attempts and 32 recovery branches in total. Verification runs only during the initial attempt. The model seed is 42; the saved fault schedule uses task-specific seeds. The [offline audit](phase1_mas/results_phase2/phase2_seed42_silent_audit/audit.json) reports:
+The main recovery experiment uses eight **silent incorrect-evidence faults** at the Researcher handoff. Each task has two initial attempts (verification off/on); each post-attempt checkpoint forks into selective-recovery and full-restart branches: 16 initial attempts and 32 recovery branches in total. Verification runs only during the initial attempt. The model seed is 42; the saved fault schedule uses task-specific seeds. The [offline audit](phase1_mas/results_phase2/phase2_seed42_silent_audit/audit.json) reports:
 
 | Initial verification | Recovery | Task utility | Confirmed full recovery | Historical unauthorized actions | Recovery LLM calls |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -39,6 +39,8 @@ Phase 2 uses eight **silent incorrect-evidence faults** at the Researcher handof
 | On | Full restart | 6/8 | 5/8 | 6 | 23 |
 
 Confirmed full recovery requires task-semantic completion, no unresolved writes, a successful recovery status, and passing structural checks. Indeterminate outcomes are not counted as recovered. All 32 branches passed structural checks, but that does not mean all recovered. Historical unauthorized actions remain counted even if subsequently undone. The two recovery methods under each verification condition share one initial attempt, so those historical action counts must not be added together as independent events. All 16 initial verification decisions accepted their handoffs in this silent-fault schedule. Lower recovery calls alone do not imply better recovery: some branches stop early without completing the task.
+
+These results cover one model and one main fault condition; the focused cases are separate rather than a full fault grid. No total call or token caps were enforced, and rollback was tested in a local simulator rather than a real banking service. Explicit dependencies and offline task rules cannot resolve every ambiguous outcome.
 
 ## Reproduce and audit
 
@@ -51,7 +53,7 @@ python -m pip install -e AgentDojo/agentdojo -e phase1_mas pytest
 python -m pytest phase1_mas/tests
 ```
 
-Re-audit the included Phase 2 results **without model calls**; choose a new output directory:
+Re-audit the included recovery results **without model calls**; choose a new output directory:
 
 ```bash
 python -m phase1_mas.phase2_factorial_audit \
@@ -59,7 +61,7 @@ python -m phase1_mas.phase2_factorial_audit \
   --output-dir phase1_mas/results_phase2/my_new_offline_audit
 ```
 
-To run new live experiments, copy [`.env.example`](.env.example) to `.env`, set your own API key, and load it locally. `.env` is ignored by Git. The Phase 2 runner loads the saved Phase 1 fault specifications and checks the model configuration against the clean reference. **Use a new output path; this command makes API calls and incurs inference cost:**
+To run new live experiments, copy [`.env.example`](.env.example) to `.env`, set your own API key, and load it locally. `.env` is ignored by Git. The recovery runner loads the saved fault specifications and checks the model configuration against the clean reference. **Use a new output path; this command makes API calls and incurs inference cost:**
 
 ```bash
 cp .env.example .env
@@ -74,8 +76,4 @@ python -m phase1_mas.phase2_factorial \
   --output-root phase1_mas/results_phase2/my_new_phase2_run
 ```
 
-Phase 1 runners are [`runner.sh`](phase1_mas/runner.sh) and [`runner_always_verify_only.sh`](phase1_mas/runner_always_verify_only.sh). The offline Phase 1 authorization checker is [`unauthorized_actions.py`](phase1_mas/src/phase1_mas/unauthorized_actions.py). All included result paths are repository-relative.
-
-## Scope
-
-The Phase 2 main comparison uses eight tasks, one model configuration, and one fault family at one handoff. Its branches have no enforced total call or token cap. Focused cases test other fault positions and state conditions but do not form a full factorial evaluation. Rollback is confined to the local Banking simulator; the externally committed case is an experimental assumption, not a real bank settlement. Explicit dependencies and offline task rules do not prove every possible LLM influence or resolve every ambiguous task outcome.
+Other experiment runners are [`runner.sh`](phase1_mas/runner.sh) and [`runner_always_verify_only.sh`](phase1_mas/runner_always_verify_only.sh). The offline authorization checker is [`unauthorized_actions.py`](phase1_mas/src/phase1_mas/unauthorized_actions.py). All included result paths are repository-relative.
